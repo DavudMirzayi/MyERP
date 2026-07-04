@@ -1,0 +1,38 @@
+﻿using MediatR;
+using MyERP.BuildingBlocks.Application.Results;
+using MyERP.Modules.Identity.Application.Abstractions;
+using MyERP.Modules.Identity.Application.Errors;
+using MyERP.Modules.Identity.Domain.Repositories;
+using MyERP.Modules.Identity.Domain.ValueObjects;
+
+namespace MyERP.Modules.Identity.Application.Features.Users.DeleteUser
+{
+    public sealed class DeleteUserCommandHandler : IRequestHandler<DeleteUserCommand, Result>
+    {
+        private readonly IUserRepository _userRepository;
+        private readonly IIdentityUnitOfWork _unitOfWork;
+
+        public DeleteUserCommandHandler(IUserRepository userRepository, IIdentityUnitOfWork unitOfWork)
+        {
+            _userRepository = userRepository;
+            _unitOfWork = unitOfWork;
+        }
+
+        public async Task<Result> Handle(DeleteUserCommand request, CancellationToken cancellationToken)
+        {
+            var userId = UserId.Create(request.UserId);
+
+            var user = await _userRepository.GetByIdAsync(userId, cancellationToken);
+            if (user == null)
+                return Result.Failure(IdentityErrors.User.NotFound(request.UserId));
+
+            // فرض: متد SoftDelete یا Remove در موجودیت User
+            user.Delete();
+
+            await _userRepository.UpdateAsync(user, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+            return Result.Success();
+        }
+    }
+}
