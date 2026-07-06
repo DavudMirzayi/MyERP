@@ -39,7 +39,7 @@ namespace MyERP.BuildingBlocks.Infrastructure.ErrorHandling
             var culture = CultureInfo.CurrentUICulture;
             var localizedError = _localizer.Localize(error, culture);
 
-            var statusCode = MapErrorTypeToHttpStatusCode(error.Type);
+            var statusCode = MapErrorTypeToHttpStatusCode(error.ErrorType);
 
             var problemDetails = new ProblemDetails
             {
@@ -126,13 +126,13 @@ namespace MyERP.BuildingBlocks.Infrastructure.ErrorHandling
         /// </summary>
         private void LogException(Exception exception, AppError error)
         {
-            if (error.Type is ErrorType.BusinessRule or ErrorType.Validation or ErrorType.NotFound or ErrorType.Conflict)
+            if (error.ErrorType is ErrorType.BusinessRule or ErrorType.Validation or ErrorType.NotFound or ErrorType.Conflict)
             {
                 _logger.LogWarning(
                     exception,
                     "Handled exception occurred. ErrorCode: {ErrorCode}, ErrorType: {ErrorType}",
                     error.Code,
-                    error.Type);
+                    error.ErrorType);
 
                 return;
             }
@@ -141,7 +141,7 @@ namespace MyERP.BuildingBlocks.Infrastructure.ErrorHandling
                 exception,
                 "Unhandled exception occurred. ErrorCode: {ErrorCode}, ErrorType: {ErrorType}",
                 error.Code,
-                error.Type);
+                error.ErrorType);
         }
     }
 

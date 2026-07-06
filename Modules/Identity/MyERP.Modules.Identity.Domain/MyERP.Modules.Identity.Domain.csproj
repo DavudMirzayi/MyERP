@@ -15,6 +15,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\MyERP.BuildingBlocks.Application\MyERP.BuildingBlocks.Application.csproj" />
     <ProjectReference Include="..\..\..\BuildingBlocks\MyERP.BuildingBlocks.Domain\MyERP.BuildingBlocks.Domain.csproj" />
   </ItemGroup>
 

@@ -12,7 +12,7 @@ namespace MyERP.Modules.Identity.Api.Features.Authentication.Login
         public static async Task<IResult> HandleAsync([FromBody] LoginRequest request, [FromHeader(Name = "User-Agent")] string? userAgent, HttpContext context,
             ISender sender, CancellationToken ct)
         {
-            var command = new LoginCommand(request.Identifier, request.Password, request.DeviceId, context.Connection.RemoteIpAddress?.ToString(), userAgent);
+            var command = new LoginUserCommand(request.Identifier, request.Password, request.DeviceId, context.Connection.RemoteIpAddress?.ToString(), userAgent);
 
             var result = await sender.Send(command, ct);
 

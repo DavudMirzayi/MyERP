@@ -109,10 +109,15 @@ namespace MyERP.Modules.Identity.Infrastructure.Persistence.Repositories
             return await _dbContext.Users.Where(x => x.TenantId == tenantId && userIds.Contains(x.Id)).ToListAsync(cancellationToken);
         }
 
+        public Task<bool> ExistsByPhoneAsync(TenantId tenantId, PhoneNumber phone, CancellationToken cancellationToken = default)
+        {
+            throw new NotImplementedException();
+        }
 
- 
-
-
+        public Task<bool> ExistsByUserNameAsync(TenantId tenantId, UserName userName, CancellationToken cancellationToken = default)
+        {
+            throw new NotImplementedException();
+        }
     }
 
 }

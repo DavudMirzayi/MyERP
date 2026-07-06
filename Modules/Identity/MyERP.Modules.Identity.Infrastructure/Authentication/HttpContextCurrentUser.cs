@@ -88,6 +88,10 @@ namespace MyERP.Modules.Identity.Infrastructure.Authentication
         public IReadOnlyCollection<string> Permissions =>
             GetDistinctClaimValues(IdentityClaimTypes.Permission);
 
+        Guid? ICurrentUser.UserId => UserId;
+
+        Guid? ICurrentUser.TenantId => TenantId;
+
         public bool IsInRole(string role)
         {
             if (string.IsNullOrWhiteSpace(role))

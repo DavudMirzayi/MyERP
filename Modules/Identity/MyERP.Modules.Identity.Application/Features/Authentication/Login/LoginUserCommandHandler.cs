@@ -1,5 +1,4 @@
-﻿using MediatR;
-using Microsoft.Extensions.Options;
+﻿using Microsoft.Extensions.Options;
 using MyERP.BuildingBlocks.Application.Abstractions.Messaging;
 using MyERP.BuildingBlocks.Application.Abstractions.Tenancy;
 using MyERP.BuildingBlocks.Application.Errors;
@@ -20,9 +19,7 @@ using MyERP.Modules.Identity.Domain.ValueObjects;
 
 namespace MyERP.Modules.Identity.Application.Features.Authentication.Login
 {
-
-    public sealed class LoginCommandHandler : IRequestHandler<LoginCommand, Result<LoginResultDto>>
-    //public sealed class LoginCommandHandler : ICommandHandler<LoginCommand, Result<LoginResultDto>>
+    internal sealed class LoginUserCommandHandler : ICommandHandler<LoginUserCommand, LoginUserResponse>
     {
         private readonly IUserRepository _userRepository;
         private readonly IUserTokenRepository _tokenRepository;
@@ -36,7 +33,7 @@ namespace MyERP.Modules.Identity.Application.Features.Authentication.Login
 
         #region Ctor
 
-        public LoginCommandHandler(
+        public LoginUserCommandHandler(
     IUserRepository userRepository,
     IUserTokenRepository tokenRepository,
     IAuditLogRepository auditRepository,
@@ -60,18 +57,14 @@ namespace MyERP.Modules.Identity.Application.Features.Authentication.Login
 
         #endregion
 
-        //public async Task<Result<LoginResultDto>> Handle(LoginCommand request, CancellationToken cancellationToken)
-        //{
-        //    throw new NotImplementedException();
-        //}
-
-        public async Task<Result<LoginResultDto>> Handle(LoginCommand request, CancellationToken cancellationToken)
+        public async Task<Result<LoginUserResponse>> Handle(LoginUserCommand request, CancellationToken cancellationToken)
         {
             if (!_tenantProvider.HasTenant)
             {
-                return Result.Failure<LoginResultDto>(IdentityErrors.Tenant.NotResolved());
+                return Result.Failure<LoginUserResponse>(IdentityErrors.Tenant.NotResolved());
             }
 
+          //  var tenantId = TenantId.Create(_tenantProvider.TenantId);
             var tenantId = TenantId.Create(_tenantProvider.TenantId);
 
             var identifierType = LoginIdentifierDetector.Detect(request.Identifier);
@@ -85,25 +78,24 @@ namespace MyERP.Modules.Identity.Application.Features.Authentication.Login
                 await LogFailure(request, null, "User not found", cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-                return Result.Failure<LoginResultDto>(IdentityErrors.Authentication.InvalidCredentials());
+                return Result.Failure<LoginUserResponse>(IdentityErrors.Authentication.InvalidCredentials());
             }
 
             var statusError = ValidateUserStatus(user);
 
             if (statusError is not null)
             {
-                return Result.Failure<LoginResultDto>(statusError);
+                return Result.Failure<LoginUserResponse>(statusError);
             }
 
-            var passwordMethod = user.LoginMethods
-                .FirstOrDefault(x => x.Type == AuthenticationMethodType.Password);
+            var passwordMethod = user.LoginMethods.FirstOrDefault(x => x.Type == AuthenticationMethodType.Password);
 
             if (passwordMethod is null || string.IsNullOrWhiteSpace(passwordMethod.PasswordHash))
             {
                 await LogFailure(request, user, "Password login method not found", cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-                return Result.Failure<LoginResultDto>(IdentityErrors.Authentication.InvalidCredentials());
+                return Result.Failure<LoginUserResponse>(IdentityErrors.Authentication.InvalidCredentials());
             }
 
             var verifyResult = _passwordHasher.VerifyPassword(passwordMethod.PasswordHash, request.Password);
@@ -137,7 +129,7 @@ namespace MyERP.Modules.Identity.Application.Features.Authentication.Login
                     throw;
                 }
 
-                return Result.Failure<LoginResultDto>(IdentityErrors.Authentication.InvalidCredentials());
+                return Result.Failure<LoginUserResponse>(IdentityErrors.Authentication.InvalidCredentials());
             }
 
             await _unitOfWork.BeginTransactionAsync(cancellationToken);
@@ -172,7 +164,7 @@ namespace MyERP.Modules.Identity.Application.Features.Authentication.Login
                         request.DeviceId,
                         user.SecurityStamp,
                         roles,
-                        permissions                               
+                        permissions
                         ));
 
                 var refreshTokenHash = _tokenService.HashRefreshToken(tokenPair.RefreshToken.Token);
@@ -187,7 +179,7 @@ namespace MyERP.Modules.Identity.Application.Features.Authentication.Login
                 await _unitOfWork.CommitTransactionAsync(cancellationToken);
 
                 return Result.Success(
-                    new LoginResultDto(
+                    new LoginUserResponse(
                         user.Id.Value,
                         tokenPair.AccessToken.Token,
                         tokenPair.RefreshToken.Token,
@@ -208,10 +200,10 @@ namespace MyERP.Modules.Identity.Application.Features.Authentication.Login
             return identifierType switch
             {
                 LoginIdentifierType.Email =>
-                    await _userRepository.GetByEmailAsync(tenantId, Email.Create(identifier), cancellationToken),
+                    await _userRepository.GetByEmailAsync(tenantId, Email.Create(identifier).Value, cancellationToken),
 
                 LoginIdentifierType.PhoneNumber =>
-                    await _userRepository.GetByPhoneNumberAsync(tenantId, PhoneNumber.Create(identifier), cancellationToken),
+                    await _userRepository.GetByPhoneNumberAsync(tenantId, PhoneNumber.Create(identifier).Value, cancellationToken),
 
                 LoginIdentifierType.UserName =>
                     await _userRepository.GetByUserNameAsync(tenantId, identifier, cancellationToken),
@@ -244,7 +236,7 @@ namespace MyERP.Modules.Identity.Application.Features.Authentication.Login
             return null;
         }
 
-        private async Task LogSuccess(LoginCommand request, User user, string sessionId, CancellationToken cancellationToken)
+        private async Task LogSuccess(LoginUserCommand request, User user, string sessionId, CancellationToken cancellationToken)
         {
             var entry = AuditLogEntry.Success(
                 user.TenantId,
@@ -260,7 +252,7 @@ namespace MyERP.Modules.Identity.Application.Features.Authentication.Login
             await _auditRepository.AddAsync(entry, cancellationToken);
         }
 
-        private async Task LogFailure(LoginCommand request, User? user, string description, CancellationToken cancellationToken)
+        private async Task LogFailure(LoginUserCommand request, User? user, string description, CancellationToken cancellationToken)
         {
             var entry = AuditLogEntry.Failure(
                 user?.TenantId,
@@ -276,8 +268,6 @@ namespace MyERP.Modules.Identity.Application.Features.Authentication.Login
 
             await _auditRepository.AddAsync(entry, cancellationToken);
         }
-
-
     }
 
 }

@@ -7,10 +7,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Exceptions\" />
     <Folder Include="Features\Roles\DTOs\" />
     <Folder Include="Behaviors\" />
-    <Folder Include="EventHandlers\" />
   </ItemGroup>
 
   <ItemGroup>

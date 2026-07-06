@@ -25,5 +25,20 @@ namespace MyERP.BuildingBlocks.Infrastructure.Tenancy
         }
 
         public bool HasTenant => TenantId != Guid.Empty;
+
+        public Guid GetCurrentTenantId()
+        {
+            throw new NotImplementedException();
+        }
+
+        public Guid? GetCurrentTenantIdOrDefault()
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<Guid?> ResolveTenantFromUserIdentifierAsync(string userIdentifier, CancellationToken cancellationToken = default)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

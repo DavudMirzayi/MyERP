@@ -6,6 +6,7 @@ using MyERP.Modules.Identity.Application.Errors;
 using MyERP.Modules.Identity.Application.Features.Authentication.Tokens;
 using MyERP.Modules.Identity.Domain.Entities;
 using MyERP.Modules.Identity.Domain.Repositories;
+using MyERP.Modules.Identity.Domain.ValueObjects;
 
 namespace MyERP.Modules.Identity.Application.Features.Authentication.LogoutAllSessions
 {
@@ -42,13 +43,13 @@ namespace MyERP.Modules.Identity.Application.Features.Authentication.LogoutAllSe
             try
             {
                 await _tokenRepository.RevokeAllActiveRefreshTokensAsync(
-                    _currentUser.UserId,
+                    UserId.Create(_currentUser.UserId.Value),
                     IdentityRevocationReasons.LogoutAll,
                     cancellationToken);
 
                 var entry = AuditLogEntry.Success(
-                    _currentUser.TenantId,
-                    _currentUser.UserId,
+                    TenantId.Create(_currentUser.UserId.Value),
+                    UserId.Create(_currentUser.UserId.Value),
                     "LogoutAllSessionsSucceeded",
                     "Authentication",
                     "User logged out from all sessions successfully.",

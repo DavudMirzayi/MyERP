@@ -29,7 +29,6 @@
 
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Modules\Identity\MyERP.Modules.Identity.Domain\MyERP.Modules.Identity.Domain.csproj" />
     <ProjectReference Include="..\MyERP.BuildingBlocks.Domain\MyERP.BuildingBlocks.Domain.csproj" />
   </ItemGroup>
 

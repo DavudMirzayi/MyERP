@@ -1,14 +1,8 @@
-﻿using MediatR;
-using MyERP.BuildingBlocks.Application.Abstractions.Messaging;
-using MyERP.BuildingBlocks.Application.Results;
-using System.Windows.Input;
+﻿using MyERP.BuildingBlocks.Application.Abstractions.Messaging;
 
 namespace MyERP.Modules.Identity.Application.Features.Authentication.Login
 {
-    public sealed record LoginCommand(string Identifier, string Password, string? DeviceId, string? IpAddress, string? UserAgent) : IRequest<Result<LoginResultDto>>;
-
-  //  public sealed record LoginCommand(string Identifier, string Password, string? DeviceId, string? IpAddress, string? UserAgent) : ICommand<Result<LoginResultDto>>;
-
+    public sealed record LoginUserCommand(string Identifier, string Password, string? DeviceId, string? IpAddress, string? UserAgent) : ICommand<LoginUserResponse>;
 }
 
 /// <summary>

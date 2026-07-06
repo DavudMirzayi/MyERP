@@ -24,7 +24,7 @@ namespace MyERP.BuildingBlocks.Infrastructure.ErrorHandling
             var title = Get(error.Code + ".Title", culture);
             var detail = Get(error.Code, culture) ?? error.DefaultMessage ?? error.Code;
 
-            return new LocalizedError(error.Code, error.Type, title ?? error.Type.ToString(), Replace(detail, error.Parameters), error.Parameters, error.Metadata);
+            return new LocalizedError(error.Code, error.ErrorType, title ?? error.ErrorType.ToString(), Replace(detail, error.Parameters), error.Parameters, error.Metadata);
         }
 
         public string LocalizeValidationMessage(string errorCode, CultureInfo culture, IReadOnlyDictionary<string, object?>? parameters = null, string? fallback = null)

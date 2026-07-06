@@ -8,16 +8,10 @@
     public interface IEventBus
     {
         /// <summary>انتشار یک Integration Event</summary>
-        Task PublishAsync<TEvent>(
-            TEvent integrationEvent,
-            CancellationToken cancellationToken = default)
-            where TEvent : class, IIntegrationEvent;
+        Task PublishAsync<TEvent>(TEvent integrationEvent, CancellationToken cancellationToken = default) where TEvent : class, IIntegrationEvent;
 
         /// <summary>انتشار چند Integration Event به‌صورت یکجا</summary>
-        Task PublishBatchAsync<TEvent>(
-            IEnumerable<TEvent> integrationEvents,
-            CancellationToken cancellationToken = default)
-            where TEvent : class, IIntegrationEvent;
+        Task PublishBatchAsync<TEvent>(IEnumerable<TEvent> integrationEvents, CancellationToken cancellationToken = default) where TEvent : class, IIntegrationEvent;
     }
 
 }

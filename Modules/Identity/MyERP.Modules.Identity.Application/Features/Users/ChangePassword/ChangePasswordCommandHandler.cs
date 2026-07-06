@@ -7,6 +7,7 @@ using MyERP.Modules.Identity.Application.Errors;
 using MyERP.Modules.Identity.Application.Models.Authentication;
 using MyERP.Modules.Identity.Domain.Enums;
 using MyERP.Modules.Identity.Domain.Repositories;
+using MyERP.Modules.Identity.Domain.ValueObjects;
 
 namespace MyERP.Modules.Identity.Application.Features.Users.ChangePassword
 {
@@ -34,7 +35,7 @@ namespace MyERP.Modules.Identity.Application.Features.Users.ChangePassword
             }
 
             // ۲. دریافت کاربر از دیتابیس
-            var user = await _userRepository.GetByIdAsync(_currentUser.UserId, cancellationToken);
+            var user = await _userRepository.GetByIdAsync(UserId.Create(_currentUser.UserId.Value), cancellationToken);
             if (user is null)
             {
                 return Result.Failure(IdentityErrors.User.NotFound(_currentUser.UserId.Value));

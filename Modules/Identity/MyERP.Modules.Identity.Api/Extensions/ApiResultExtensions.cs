@@ -7,7 +7,7 @@ namespace MyERP.Modules.Identity.Api.Extensions
     {
         public static IResult ToHttpResult(this AppError error)
         {
-            var statusCode = error.Type switch
+            var statusCode = error.ErrorType switch
             {
                 ErrorType.Validation => StatusCodes.Status400BadRequest,
                 ErrorType.NotFound => StatusCodes.Status404NotFound,

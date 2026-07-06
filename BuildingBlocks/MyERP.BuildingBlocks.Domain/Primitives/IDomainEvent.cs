@@ -1,12 +1,9 @@
 ﻿using MediatR;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace MyERP.BuildingBlocks.Domain.Primitives
 {
 
-      /// <summary>
+    /// <summary>
     /// اینترفیس پایه برای تمام Domain Event ها.
     /// Domain Event رویدادی است که در دامنه‌ی کسب‌وکار اتفاق افتاده
     /// و سایر بخش‌های سیستم باید از آن مطلع شوند.

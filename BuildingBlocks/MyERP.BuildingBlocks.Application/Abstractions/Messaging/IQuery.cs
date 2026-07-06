@@ -5,16 +5,9 @@ namespace MyERP.BuildingBlocks.Application.Abstractions.Messaging
 {
 
     /// <summary>
-    /// مارکر اینترفیس برای Query ها.
-    /// Query ها فقط داده می‌خوانند و وضعیت سیستم را تغییر نمی‌دهند (Read Operations).
-    /// نام‌گذاری: GetOrderByIdQuery, GetOrdersPagedQuery
+    /// Marker Interface برای Query‌ها.
+    /// Query‌ها فقط داده می‌خوانند و سیستم را تغییر نمی‌دهند (CQRS).
     /// </summary>
-
-    //public interface IQuery<TResponse> : IRequest<Result<TResponse>>
-    //{
-    //}
-
-    public interface IQuery<TResponse> : IRequest<TResponse>
-    {
-    }
+    /// <typeparam name="TResponse">نوع داده‌ای که Query برمی‌گرداند</typeparam>
+    public interface IQuery<TResponse> : IRequest<Result<TResponse>>;
 }

@@ -1,4 +1,6 @@
 ﻿using MyERP.BuildingBlocks.Application.Errors;
+using MyERP.Modules.Identity.Domain.ValueObjects;
+using static MyERP.Modules.Identity.Domain.Errors.IdentityDomainErrors;
 
 namespace MyERP.Modules.Identity.Application.Errors
 {
@@ -27,6 +29,9 @@ namespace MyERP.Modules.Identity.Application.Errors
         {
             public static AppError NotFound(Guid userId) =>
                 AppError.NotFound(code: "Identity.User.NotFound", defaultMessage: "User was not found.", parameters: ErrorParameters.Create(("UserId", userId)));
+            public static AppError Unauthenticated(string userName) =>
+                AppError.Unauthorized(code: "Identity.User.Unauthenticated", defaultMessage: "User is not authenticated." ,parameters: ErrorParameters.Create(("UserName", userName)));
+
 
             public static AppError NotFoundByEmail(string email) =>
                 AppError.NotFound(code: "Identity.User.NotFoundByEmail", defaultMessage: "User was not found.", parameters: ErrorParameters.Create(("Email", email)));
@@ -37,8 +42,8 @@ namespace MyERP.Modules.Identity.Application.Errors
             public static AppError EmailAlreadyExists(string email) =>
                 AppError.Conflict(code: "Identity.User.EmailAlreadyExists", defaultMessage: "Email address is already used.", parameters: ErrorParameters.Create(("Email", email)));
 
-            public static AppError PhoneAlreadyExists(string phoneNumber) =>
-                AppError.Conflict(code: "Identity.User.PhoneAlreadyExists", defaultMessage: "Phone number is already used.", parameters: ErrorParameters.Create(("PhoneNumber", phoneNumber)));
+            public static AppError PhoneNumberAlreadyExists(string phoneNumber) =>
+                AppError.Conflict(code: "Identity.User.PhoneNumberAlreadyExists", defaultMessage: "Phone number is already used.", parameters: ErrorParameters.Create(("PhoneNumber", phoneNumber)));
 
             public static AppError UserNameAlreadyExists(string userName) =>
                 AppError.Conflict(code: "Identity.User.UserNameAlreadyExists", defaultMessage: "Username is already used.", parameters: ErrorParameters.Create(("UserName", userName)));
@@ -73,12 +78,30 @@ namespace MyERP.Modules.Identity.Application.Errors
             public static AppError InvalidEmail(string? email = null) =>
                 AppError.Validation(code: "Identity.Registration.InvalidEmail", defaultMessage: "Email address format is invalid.", parameters: ErrorParameters.Create(("Email", email)));
 
+
             public static AppError InvalidPhoneNumber(string? phoneNumber = null) =>
                 AppError.Validation(code: "Identity.Registration.InvalidPhoneNumber", defaultMessage: "Phone number format is invalid.", parameters: ErrorParameters.Create(("PhoneNumber", phoneNumber)));
 
+            public static AppError EmptyPhoneNumber(string? phoneNumber = null) =>
+                AppError.Validation(code: "Identity.Registration.EmptyPhoneNumber", defaultMessage: "Phone number can not be empty.", parameters: ErrorParameters.Create(("PhoneNumber", phoneNumber)));
+
+            public static AppError PhoneNumberAlreadyExists(string? phoneNumber = null) =>
+                AppError.Conflict(code: "Identity.Registration.PhoneNumberAlreadyExists", defaultMessage: "Phone number already exists.", parameters: ErrorParameters.Create(("PhoneNumber", phoneNumber)));
+
+
+            public static AppError EmptyNationalCode(string? phoneNumber = null) =>
+                AppError.Validation(code: "Identity.Registration.EmptyNationalCode", defaultMessage: " National Code can not be empty.", parameters: ErrorParameters.Create(("PhoneNumber", phoneNumber)));
+
             public static AppError InvalidNationalCode(string? nationalCode = null) =>
                 AppError.Validation(code: "Identity.Registration.InvalidNationalCode", defaultMessage: "National code format is invalid.", parameters: ErrorParameters.Create(("NationalCode", nationalCode)));
+
+            public static AppError NationalCodeAlreadyExists(string? phoneNumber = null) =>
+                AppError.Conflict(code: "Identity.Registration.NationalCodeAlreadyExists", defaultMessage: "National code already exists.", parameters: ErrorParameters.Create(("PhoneNumber", phoneNumber)));
+
+
+
         }
+
 
         #endregion
 
@@ -211,19 +234,19 @@ namespace MyERP.Modules.Identity.Application.Errors
         #region Tenant Errors
 
         public static class Tenant
-            {
-                public static AppError InvalidId(string? value = null) =>
-                    AppError.Validation(code: "Identity.Tenant.InvalidId", defaultMessage: "Tenant id is invalid.", parameters: ErrorParameters.Create(("TenantId", value)));
+        {
+            public static AppError InvalidId(string? value = null) =>
+                AppError.Validation(code: "Identity.Tenant.InvalidId", defaultMessage: "Tenant id is invalid.", parameters: ErrorParameters.Create(("TenantId", value)));
 
-                public static AppError NotResolved() =>
-                    AppError.Failure(code: "Identity.Tenant.NotResolved", defaultMessage: "Tenant could not be resolved from request.");
+            public static AppError NotResolved() =>
+                AppError.Failure(code: "Identity.Tenant.NotResolved", defaultMessage: "Tenant could not be resolved from request.");
 
-                public static AppError NotFound(Guid tenantId) =>
-                    AppError.NotFound(code: "Identity.Tenant.NotFound", defaultMessage: "Tenant was not found.", parameters: ErrorParameters.Create(("TenantId", tenantId)));
+            public static AppError NotFound(Guid tenantId) =>
+                AppError.NotFound(code: "Identity.Tenant.NotFound", defaultMessage: "Tenant was not found.", parameters: ErrorParameters.Create(("TenantId", tenantId)));
 
-                public static AppError Inactive(Guid tenantId) =>
-                    AppError.Forbidden(code: "Identity.Tenant.Inactive", defaultMessage: "Tenant is inactive.", parameters: ErrorParameters.Create(("TenantId", tenantId)));
-            }
+            public static AppError Inactive(Guid tenantId) =>
+                AppError.Forbidden(code: "Identity.Tenant.Inactive", defaultMessage: "Tenant is inactive.", parameters: ErrorParameters.Create(("TenantId", tenantId)));
+        }
 
 
         #endregion

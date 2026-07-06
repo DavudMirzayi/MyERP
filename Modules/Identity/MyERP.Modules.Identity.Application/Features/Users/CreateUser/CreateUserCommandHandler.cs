@@ -11,7 +11,6 @@ using MyERP.Modules.Identity.Domain.ValueObjects;
 
 namespace MyERP.Modules.Identity.Application.Features.Users.CreateUser
 {
-
     internal sealed class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Result<Guid>>
     {
         private readonly IUserRepository _userRepository;
@@ -19,7 +18,11 @@ namespace MyERP.Modules.Identity.Application.Features.Users.CreateUser
         private readonly ITenantProvider _tenantProvider;
         private readonly IIdentityUnitOfWork _unitOfWork;
 
-        public CreateUserCommandHandler(IUserRepository userRepository, IPasswordHasher passwordHasher, ITenantProvider tenantProvider, IIdentityUnitOfWork unitOfWork)
+        public CreateUserCommandHandler(
+            IUserRepository userRepository,
+            IPasswordHasher passwordHasher,
+            ITenantProvider tenantProvider,
+            IIdentityUnitOfWork unitOfWork)
         {
             _userRepository = userRepository;
             _passwordHasher = passwordHasher;
@@ -27,31 +30,60 @@ namespace MyERP.Modules.Identity.Application.Features.Users.CreateUser
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<Result<Guid>> Handle(CreateUserCommand request, CancellationToken cancellationToken)
+        public async Task<Result<Guid>> Handle(
+            CreateUserCommand request,
+            CancellationToken cancellationToken)
         {
+            // ۱. بررسی Tenant
             if (!_tenantProvider.HasTenant)
                 return Result.Failure<Guid>(IdentityErrors.Tenant.NotResolved());
 
             var tenantId = TenantId.Create(_tenantProvider.TenantId);
-            var email = Email.Create(request.Email);
 
-            // ۱. بررسی تکراری نبودن ایمیل
-            if (await _userRepository.ExistsByEmailAsync(tenantId, email, cancellationToken))
+            // ۲. ساخت Value Objects باررسی خطا
+            var emailResult = Email.Create(request.Email);
+            if (emailResult.IsFailure)
+                return Result.Failure<Guid>(emailResult.Error);
+
+            var fullNameResult = FullName.Create(request.FirstName, request.LastName);
+            if (fullNameResult.IsFailure)
+                return Result.Failure<Guid>(fullNameResult.Error);
+
+            var userNameResult = UserName.Create(request.UserName);
+            if (userNameResult.IsFailure)
+                return Result.Failure<Guid>(userNameResult.Error);
+
+            // ۳. بررسی تکراری نبودن ایمیل
+            if (await _userRepository.ExistsByEmailAsync(tenantId, emailResult.Value, cancellationToken))
                 return Result.Failure<Guid>(IdentityErrors.User.EmailAlreadyExists(request.Email));
 
-            // ۲. ساخت آبجکت کاربر با استفاده از Factory Method
+            // ۴. PhoneNumber اختیاری است
+            PhoneNumber? phoneNumber = null;
+            if (!string.IsNullOrWhiteSpace(request.PhoneNumber))
+            {
+                var phoneResult = PhoneNumber.Create(request.PhoneNumber);
+                if (phoneResult.IsFailure)
+                    return Result.Failure<Guid>(phoneResult.Error);
+
+                phoneNumber = phoneResult.Value;
+            }
+
+            // ۵. ساخت User —ترتیب: tenantId, email, fullName, userName, phoneNumber
             var user = User.Register(
                 tenantId,
-                UserName.Create(request.UserName),
-                FullName.Create(request.FirstName, request.LastName),
-                email,
-                request.PhoneNumber != null ? PhoneNumber.Create(request.PhoneNumber) : null);
+                emailResult.Value,
+                fullNameResult.Value,
+                userNameResult.Value,
+                phoneNumber);
 
-            // ۳. هش کردن پسورد و اضافه کردن متد ورود
+            // ۶. هش کردن پسورد
             var passwordHash = _passwordHasher.HashPassword(request.Password);
-            user.AddLoginMethod(AuthenticationMethodType.Password, passwordHash: passwordHash, isPrimary: true);
+            user.AddLoginMethod(
+                AuthenticationMethodType.Password,
+                passwordHash: passwordHash,
+                isPrimary: true);
 
-            // ۴. ذخیره سازی
+            // ۷. ذخیره‌سازی
             await _userRepository.AddAsync(user, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 

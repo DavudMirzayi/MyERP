@@ -21,7 +21,7 @@ namespace MyERP.Modules.Identity.Infrastructure.Persistence.Configurations
             builder.Property(x => x.UserName)
                 .HasConversion(
                     userName => userName.Value,
-                    value => UserName.Create(value))
+                    value => UserName.Create(value).Value)
                 .HasMaxLength(50)
                 .IsRequired();
 
@@ -32,7 +32,7 @@ namespace MyERP.Modules.Identity.Infrastructure.Persistence.Configurations
                     value => TenantId.Create(value))
                 .IsRequired();
 
-            builder.OwnsOne(x => x.UserFullName, fullNameBuilder =>
+            builder.OwnsOne(x => x.FullName, fullNameBuilder =>
             {
                 fullNameBuilder.Property(x => x.FirstName)
                     .HasColumnName("FirstName")
@@ -49,20 +49,20 @@ namespace MyERP.Modules.Identity.Infrastructure.Persistence.Configurations
             builder.Property(x => x.Email)
                 .HasConversion(
                     email => email.Value,
-                    value => Email.Create(value))
+                    value => Email.Create(value).Value)
                 .HasMaxLength(256)
                 .IsRequired();
 
             builder.Property(x => x.PhoneNumber)
                 .HasConversion<string?>(
                     phone => phone == null ? null : phone.Value,
-                    value => value == null ? null : PhoneNumber.Create(value))
+                    value => value == null ? null : PhoneNumber.Create(value).Value)
                 .HasMaxLength(20);
 
             builder.Property(x => x.NationalCode)
                 .HasConversion<string?>(
                     code => code == null ? null : code.Value,
-                    value => value == null ? null : NationalCode.Create(value))
+                    value => value == null ? null : NationalCode.Create(value).Value)
                 .HasMaxLength(20);
 
             builder.Property(x => x.Status)

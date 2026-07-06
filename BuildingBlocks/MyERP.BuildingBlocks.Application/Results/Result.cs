@@ -33,17 +33,14 @@ namespace MyERP.BuildingBlocks.Application.Results
         protected Result(bool isSuccess, AppError error)
         {
             if (isSuccess && error != AppError.None)
-                throw new InvalidOperationException();
+                throw new InvalidOperationException("Success result cannot have an error");
 
             if (!isSuccess && error == AppError.None)
-                throw new InvalidOperationException();
+                throw new InvalidOperationException("Failure result must have an error");
 
             IsSuccess = isSuccess;
             Error = error;
         }
-
-
-
 
         #region Factory Methods
 
@@ -58,18 +55,19 @@ namespace MyERP.BuildingBlocks.Application.Results
         public static Result Failure(AppError error) => new(false, error);
 
         /// <summary>
-        /// ساخت یک Result ناموفق با مقدار برگشتی.
-        /// </summary>
-        public static Result<TValue> Failure<TValue>(AppError error) => new(default, false, error);
-
-        /// <summary>
         /// ساخت یک Result موفق با مقدار برگشتی.
         /// </summary>
-        public static Result<TValue> Success<TValue>(TValue value) => new(value, true, AppError.None);
+        public static Result<TValue> Success<TValue>(TValue value) =>
+            Result<TValue>.Success(value);
+
+        /// <summary>
+        /// ساخت یک Result ناموفق با مقدار برگشتی.
+        /// </summary>
+        public static Result<TValue> Failure<TValue>(AppError error) =>
+            Result<TValue>.Failure(error);
 
         #endregion
     }
-
 
     /// <summary>
     /// Result Pattern با مقدار برگشتی.
@@ -89,29 +87,46 @@ namespace MyERP.BuildingBlocks.Application.Results
         public TValue Value => IsSuccess ? _value! : throw new InvalidOperationException("Cannot access value of failed result.");
 
         /// <summary>
-        /// سازنده‌ی داخلی — از طریق Result.Success و Result.Failure ساخته می‌شود.
+        /// سازنده‌ی private — از طریق factory methods ساخته می‌شود.
         /// </summary>
-        internal Result(TValue? value, bool isSuccess, AppError error) : base(isSuccess, error)
+        private Result(TValue? value, bool isSuccess, AppError error) : base(isSuccess, error)
         {
             _value = value;
         }
+
+        #region Factory Methods
+
+        /// <summary>
+        /// ساخت یک Result موفق با مقدار.
+        /// </summary>
+        public static Result<TValue> Success(TValue value) =>
+            new(value, true, AppError.None);
+
+        /// <summary>
+        /// ساخت یک Result ناموفق با خطای مشخص.
+        /// </summary>
+        public static Result<TValue> Failure(AppError error) =>
+            new(default, false, error);
+
+        #endregion
+
+        #region Implicit Operators
 
         /// <summary>
         /// تبدیل ضمنی از TValue به Result موفق.
         /// این امکان را می‌دهد که مستقیماً مقدار برگردانده شود و
         /// کامپایلر آن را به Result تبدیل کند.
         /// </summary>
-        public static implicit operator Result<TValue>(TValue value) => Success(value);
+        public static implicit operator Result<TValue>(TValue value) =>
+            Success(value);
 
         /// <summary>
         /// تبدیل ضمنی از Error به Result ناموفق.
         /// </summary>
-        public static implicit operator Result<TValue>(AppError error) => Failure<TValue>(error);
+        public static implicit operator Result<TValue>(AppError error) =>
+            Failure(error);
 
-
+        #endregion
     }
 
-
-
 }
-

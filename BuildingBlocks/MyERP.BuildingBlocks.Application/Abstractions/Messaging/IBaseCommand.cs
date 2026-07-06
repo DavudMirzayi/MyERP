@@ -6,6 +6,4 @@
     /// </summary>
     public interface IBaseCommand;
 
-
-
 }

@@ -1,5 +1,4 @@
-﻿using MyERP.Modules.Identity.Domain.ValueObjects;
-using System.Security.Claims;
+﻿using System.Security.Claims;
 
 namespace MyERP.BuildingBlocks.Application.Abstractions.Identity
 {
@@ -20,7 +19,7 @@ namespace MyERP.BuildingBlocks.Application.Abstractions.Identity
         /// <summary>
         /// شناسه‌ی کاربر جاری. اگر احراز هویت نشده باشد null است.
         /// </summary>
-        UserId? UserId { get; }
+        Guid? UserId { get; }
 
         /// <summary>
         /// ایمیل کاربر جاری.
@@ -35,7 +34,7 @@ namespace MyERP.BuildingBlocks.Application.Abstractions.Identity
         /// <summary>
         /// شناسه Tenant جاری در سیستم Multi-Tenant.
         /// </summary>
-        TenantId? TenantId { get; }
+        Guid? TenantId { get; }
 
         /// <summary>
         /// شناسه نشست جاری.
@@ -86,6 +85,7 @@ namespace MyERP.BuildingBlocks.Application.Abstractions.Identity
         /// خواندن همه claimهای یک type مشخص.
         /// </summary>
         IReadOnlyCollection<string> GetClaimValues(string claimType);
+
     }
 
 }

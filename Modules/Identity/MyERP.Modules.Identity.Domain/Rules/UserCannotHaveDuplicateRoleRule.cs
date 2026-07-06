@@ -1,4 +1,5 @@
 ﻿using MyERP.BuildingBlocks.Domain.Rules;
+using MyERP.Modules.Identity.Domain.ValueObjects;
 
 namespace MyERP.Modules.Identity.Domain.Rules
 {
@@ -8,13 +9,13 @@ namespace MyERP.Modules.Identity.Domain.Rules
     /// </summary>
     public sealed class UserCannotHaveDuplicateRoleRule : IBusinessRule
     {
-        private readonly string _userId;
-        private readonly string _roleId;
+        private readonly UserId _userId;
+        private readonly RoleId _roleId;
         private readonly bool _alreadyAssigned;
 
         public UserCannotHaveDuplicateRoleRule(
-            string userId,
-            string roleId,
+            UserId userId,
+            RoleId roleId,
             bool alreadyAssigned)
         {
             _userId = userId;

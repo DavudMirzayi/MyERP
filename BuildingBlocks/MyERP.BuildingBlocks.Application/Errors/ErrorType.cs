@@ -1,9 +1,6 @@
 ﻿namespace MyERP.BuildingBlocks.Application.Errors
 {
-    /// <summary>
-    /// نوع خطا را مشخص می‌کند تا لایه‌های بالاتر (API) بتوانند
-    /// HTTP Status Code مناسب را برگردانند.
-    /// </summary>
+
     public enum ErrorType
     {
         /// <summary>بدون خطا</summary>
@@ -39,7 +36,7 @@
         /// <summary> /// Timeout occurred. /// </summary>
         Timeout,
 
-        TooManyRequests
+        TooManyRequests,
     }
 
 }

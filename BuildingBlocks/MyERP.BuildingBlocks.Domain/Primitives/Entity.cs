@@ -1,31 +1,17 @@
-﻿namespace MyERP.BuildingBlocks.Domain.Primitives
-{
+﻿using MyERP.BuildingBlocks.Domain.Exceptions;
+using MyERP.BuildingBlocks.Domain.Rules;
 
-    /// <summary>
-    /// کلاس پایه برای تمام Entity های سیستم.
-    /// در DDD هر Entity دارای یک هویت منحصربه‌فرد (Id) است که آن را از سایر
-    /// Entity ها متمایز می‌کند، حتی اگر تمام مقادیر دیگرش یکسان باشند.
-    /// Generic بودن TId این امکان را می‌دهد که از Guid، int، long یا Ulid استفاده شود.
-    /// </summary>
-    /// <typeparam name="TId">نوع شناسه‌ی Entity</typeparam>
+namespace MyERP.BuildingBlocks.Domain.Primitives
+{
+    // کلاس پایه برای تمام انتیتی های سیستم.
     public abstract class Entity<TId> : IEquatable<Entity<TId>> where TId : notnull
     {
-        /// <summary>
-        /// شناسه‌ی منحصربه‌فرد Entity.
-        /// این مقدار هویت اصلی شیء را تعریف می‌کند و نباید تغییر کند.
-        /// </summary>
         public TId Id { get; protected set; } = default!;
 
-        /// <summary>
-        /// سازنده‌ی پیش‌فرض برای استفاده توسط EF Core و Serializer ها.
-        /// EF Core برای بازسازی Entity از دیتابیس به این سازنده نیاز دارد.
-        /// </summary>
+        #region Ctor
+
         protected Entity() { }
 
-        /// <summary>
-        /// سازنده‌ی اصلی که Id را دریافت می‌کند.
-        /// </summary>
-        /// <param name="id">شناسه‌ی Entity</param>
         protected Entity(TId id)
         {
             if (id is null)
@@ -34,9 +20,48 @@
             Id = id;
         }
 
+        #endregion
+
+        private List<IDomainEvent> _domainEvents;
+
         /// <summary>
-        /// بررسی تساوی دو Entity بر اساس Id.
-        /// دو Entity با Id یکسان، یک موجودیت هستند صرف‌نظر از مقادیر دیگرشان.
+        /// Domain events occurred.
+        /// </summary>
+        public IReadOnlyCollection<IDomainEvent> DomainEvents => _domainEvents?.AsReadOnly();
+
+        public void ClearDomainEvents()
+        {
+            _domainEvents?.Clear();
+        }
+
+        /// <summary>
+        /// Add domain event.
+        /// </summary>
+        /// <param name="domainEvent">Domain event.</param>
+        protected void AddDomainEvent(IDomainEvent domainEvent)
+        {
+            _domainEvents ??= [];
+
+            this._domainEvents.Add(domainEvent);
+        }
+
+        protected void CheckRule(IBusinessRule rule)
+        {
+            if (rule.IsBroken())
+            {
+                throw new BusinessRuleValidationException(rule);
+            }
+        }
+
+        public override int GetHashCode() => EqualityComparer<TId>.Default.GetHashCode(Id) * 41;
+
+
+        #region operators Equal & Not Equal -- Operators
+
+
+        /// <summary>
+        /// بررسی تساوی دو انتیتی بر اساس آیدی.
+        /// دو انتیتی با آیدی یکسان، یک موجودیت هستند صرف‌نظر از مقادیر دیگرشان
         /// </summary>
         public bool Equals(Entity<TId>? other)
         {
@@ -46,21 +71,16 @@
             return EqualityComparer<TId>.Default.Equals(Id, other.Id);
         }
 
-        /// <inheritdoc/>
         public override bool Equals(object? obj) => obj is Entity<TId> entity && Equals(entity);
 
-        /// <inheritdoc/>
-        public override int GetHashCode() => EqualityComparer<TId>.Default.GetHashCode(Id) * 41;
-
-        /// <summary>
-        /// اپراتور تساوی برای مقایسه‌ی راحت‌تر دو Entity.
-        /// </summary>
+        // اپراتور تساوی برای مقایسه‌ی راحت‌تر دو انتیتی
         public static bool operator ==(Entity<TId>? left, Entity<TId>? right) => left is not null && right is not null && left.Equals(right);
 
-        /// <summary>
-        /// اپراتور عدم تساوی.
-        /// </summary>
+        // اپراتور عدم تساوی.  
         public static bool operator !=(Entity<TId>? left, Entity<TId>? right) => !(left == right);
+
+
+        #endregion
     }
 
 }

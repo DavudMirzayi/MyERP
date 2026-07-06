@@ -9,27 +9,9 @@ namespace MyERP.BuildingBlocks.Application.Abstractions.Messaging
     public interface ICommand : IRequest<Result>, IBaseCommand;
 
     /// <summary>
-    /// اینترفیس Command با مقدار بازگشتی.
-    /// مثال: CreateProductCommand که Id محصول جدید را برمی‌گرداند.
+    /// Marker Interface برای دستوراتی که در صورت موفقیت یک مقدار از نوع TResponse برمی‌گردانند.
     /// </summary>
+    /// <typeparam name="TResponse">نوع مقدار بازگشتی</typeparam>
     public interface ICommand<TResponse> : IRequest<Result<TResponse>>, IBaseCommand;
-
-    ///// <summary>
-    ///// مارکر اینترفیس برای Command های بدون مقدار بازگشتی.
-    ///// Command ها وضعیت سیستم را تغییر می‌دهند (Write Operations).
-    ///// نام‌گذاری: CreateOrderCommand, CancelPaymentCommand
-    ///// </summary>
-    //public interface ICommand : IRequest
-    //{
-    //}
-
-    //   /// <summary>
-    //   /// مارکر اینترفیس برای Command هایی که یک مقدار برمی‌گردانند.
-    //   /// مثال: CreateOrderCommand که Id سفارش جدید را برمی‌گرداند.
-    //   /// </summary>
-    //   public interface ICommand<TResponse> : IRequest<TResponse>
-    //{
-    //}
-
 
 }

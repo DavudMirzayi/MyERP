@@ -34,8 +34,9 @@ namespace MyERP.Modules.Identity.Application.Features.Users.UpdateUser
             // ۳. رفع خطای FullName با پاس دادن دو پارامتر
             //   var fullName = FullName.Create(request.FirstName, request.LastName);
             var userFullName = FullName.Create(request.userFullName.FirstName, request.userFullName.LastName);
+
             // ۴. اعمال تغییرات در دامین
-            user.Update(userName, email, userFullName);
+            user.Update(userName.Value, email.Value, userFullName.Value);
 
             await _userRepository.UpdateAsync(user, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);

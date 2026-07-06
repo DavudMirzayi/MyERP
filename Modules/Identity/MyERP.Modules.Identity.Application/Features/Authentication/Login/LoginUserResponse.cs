@@ -1,6 +1,6 @@
 ﻿namespace MyERP.Modules.Identity.Application.Features.Authentication.Login
 {
-    public sealed record LoginResultDto(
+    public sealed record LoginUserResponse(
     Guid UserId,
     string AccessToken,
     string RefreshToken,

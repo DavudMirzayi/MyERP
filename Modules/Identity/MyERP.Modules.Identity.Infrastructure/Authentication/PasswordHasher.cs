@@ -30,6 +30,11 @@ namespace MyERP.Modules.Identity.Infrastructure.Authentication
             return Convert.ToBase64String(result);
         }
 
+        public bool NeedsRehash(string hash)
+        {
+            throw new NotImplementedException();
+        }
+
         public PasswordVerificationResult VerifyPassword(string hashedPassword, string providedPassword)
         {
             var decoded = Convert.FromBase64String(hashedPassword);
