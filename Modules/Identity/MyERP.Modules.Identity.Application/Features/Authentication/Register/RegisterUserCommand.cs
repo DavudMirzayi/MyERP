@@ -3,7 +3,6 @@
 namespace MyERP.Modules.Identity.Application.Features.Authentication.Register
 {
     public sealed record RegisterUserCommand(
-        string TenantId,
         string FirstName,
         string LastName,
         string Email,

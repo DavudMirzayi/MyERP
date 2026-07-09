@@ -1,6 +1,6 @@
 ﻿using MediatR;
+using MyERP.BuildingBlocks.Application.Abstractions.UnitOfWork;
 using MyERP.BuildingBlocks.Application.Results;
-using MyERP.Modules.Identity.Application.Abstractions;
 using MyERP.Modules.Identity.Application.Errors;
 using MyERP.Modules.Identity.Domain.Repositories;
 using MyERP.Modules.Identity.Domain.ValueObjects;
@@ -10,9 +10,9 @@ namespace MyERP.Modules.Identity.Application.Features.Users.DeleteUser
     public sealed class DeleteUserCommandHandler : IRequestHandler<DeleteUserCommand, Result>
     {
         private readonly IUserRepository _userRepository;
-        private readonly IIdentityUnitOfWork _unitOfWork;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public DeleteUserCommandHandler(IUserRepository userRepository, IIdentityUnitOfWork unitOfWork)
+        public DeleteUserCommandHandler(IUserRepository userRepository, IUnitOfWork unitOfWork)
         {
             _userRepository = userRepository;
             _unitOfWork = unitOfWork;

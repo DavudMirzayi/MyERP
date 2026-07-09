@@ -1,7 +1,7 @@
 ﻿using MediatR;
 using MyERP.BuildingBlocks.Application.Abstractions.Identity;
+using MyERP.BuildingBlocks.Application.Abstractions.UnitOfWork;
 using MyERP.BuildingBlocks.Application.Results;
-using MyERP.Modules.Identity.Application.Abstractions;
 using MyERP.Modules.Identity.Application.Abstractions.Security;
 using MyERP.Modules.Identity.Application.Errors;
 using MyERP.Modules.Identity.Application.Models.Authentication;
@@ -16,9 +16,9 @@ namespace MyERP.Modules.Identity.Application.Features.Users.ChangePassword
         private readonly IUserRepository _userRepository;
         private readonly IPasswordHasher _passwordHasher;
         private readonly ICurrentUser _currentUser; // یا IUserContext بر اساس نامگذاری پروژه شما
-        private readonly IIdentityUnitOfWork _unitOfWork;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public ChangePasswordCommandHandler(IUserRepository userRepository, IPasswordHasher passwordHasher, ICurrentUser currentUser, IIdentityUnitOfWork unitOfWork)
+        public ChangePasswordCommandHandler(IUserRepository userRepository, IPasswordHasher passwordHasher, ICurrentUser currentUser, IUnitOfWork unitOfWork)
         {
             _userRepository = userRepository;
             _passwordHasher = passwordHasher;

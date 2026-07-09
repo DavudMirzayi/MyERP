@@ -1,6 +1,6 @@
 ﻿using MediatR;
+using MyERP.BuildingBlocks.Application.Abstractions.UnitOfWork;
 using MyERP.BuildingBlocks.Application.Results;
-using MyERP.Modules.Identity.Application.Abstractions;
 using MyERP.Modules.Identity.Application.Abstractions.Tokens;
 using MyERP.Modules.Identity.Application.Errors;
 using MyERP.Modules.Identity.Domain.Repositories;
@@ -11,9 +11,9 @@ namespace MyERP.Modules.Identity.Application.Features.Authentication.RevokeToken
     {
         private readonly IUserTokenRepository _tokenRepository;
         private readonly ITokenService _tokenService;
-        private readonly IIdentityUnitOfWork _unitOfWork;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public RevokeTokenCommandHandler(IUserTokenRepository tokenRepository, ITokenService tokenService, IIdentityUnitOfWork unitOfWork)
+        public RevokeTokenCommandHandler(IUserTokenRepository tokenRepository, ITokenService tokenService, IUnitOfWork unitOfWork)
         {
             _tokenRepository = tokenRepository;
             _tokenService = tokenService;

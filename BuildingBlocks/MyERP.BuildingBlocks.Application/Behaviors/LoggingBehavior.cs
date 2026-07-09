@@ -1,13 +1,13 @@
 ﻿using MediatR;
 using Microsoft.Extensions.Logging;
 
+/// <summary>
+/// MediatR Pipeline Behavior برای لاگ‌گیری خودکار Command/Query ها.
+/// زمان اجرا و نتیجه‌ی هر Request را لاگ می‌کند.
+/// </summary>
+/// 
 namespace MyERP.BuildingBlocks.Application.Behaviors
 {
-
-    /// <summary>
-    /// MediatR Pipeline Behavior برای لاگ‌گیری خودکار Command/Query ها.
-    /// زمان اجرا و نتیجه‌ی هر Request را لاگ می‌کند.
-    /// </summary>
     public sealed class LoggingBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse> where TRequest : IRequest<TResponse>
     {
         private readonly ILogger<LoggingBehavior<TRequest, TResponse>> _logger;

@@ -1,6 +1,6 @@
 ﻿using MyERP.BuildingBlocks.Application.Abstractions.Messaging;
+using MyERP.BuildingBlocks.Application.Abstractions.UnitOfWork;
 using MyERP.BuildingBlocks.Application.Results;
-using MyERP.Modules.Identity.Application.Abstractions;
 using MyERP.Modules.Identity.Application.Errors;
 using MyERP.Modules.Identity.Domain.Repositories;
 using MyERP.Modules.Identity.Domain.ValueObjects;
@@ -10,9 +10,9 @@ namespace MyERP.Modules.Identity.Application.Features.Roles.RemovePermission
     public class RemovePermissionCommandHandler : ICommandHandler<RemovePermissionCommand>
     {
         private readonly IRoleRepository _roleRepository;
-        private readonly IIdentityUnitOfWork _unitOfWork;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public RemovePermissionCommandHandler(IRoleRepository roleRepository, IIdentityUnitOfWork unitOfWork)
+        public RemovePermissionCommandHandler(IRoleRepository roleRepository, IUnitOfWork unitOfWork)
         {
             _roleRepository = roleRepository;
             _unitOfWork = unitOfWork;

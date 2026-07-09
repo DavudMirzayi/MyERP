@@ -1,4 +1,5 @@
 ﻿using MediatR;
+using MyERP.BuildingBlocks.Application.Abstractions.UnitOfWork;
 using MyERP.BuildingBlocks.Application.Results;
 using MyERP.Modules.Identity.Application.Abstractions;
 using MyERP.Modules.Identity.Application.Abstractions.Tokens;
@@ -16,13 +17,13 @@ namespace MyERP.Modules.Identity.Application.Features.Authentication.Logout
         private readonly IUserTokenRepository _userTokenRepository;
         private readonly IAuditLogRepository _auditLogRepository;
         private readonly ITokenService _tokenService;
-        private readonly IIdentityUnitOfWork _unitOfWork;
+        private readonly IUnitOfWork _unitOfWork;
 
         public LogoutCommandHandler(
             IUserTokenRepository userTokenRepository,
             IAuditLogRepository auditLogRepository,
             ITokenService tokenService,
-            IIdentityUnitOfWork unitOfWork)
+            IUnitOfWork unitOfWork)
         {
             _userTokenRepository = userTokenRepository;
             _auditLogRepository = auditLogRepository;

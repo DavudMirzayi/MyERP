@@ -17,11 +17,12 @@
   </ItemGroup>
 
 	<ItemGroup>
-    <Folder Include="NewFolder\" />
     <Folder Include="Persistence\Migrations\" />
   </ItemGroup>
 
 	<ItemGroup>
+	  <ProjectReference Include="..\..\..\BuildingBlocks\MyERP.BuildingBlocks.Application\MyERP.BuildingBlocks.Application.csproj" />
+	  <ProjectReference Include="..\..\..\BuildingBlocks\MyERP.BuildingBlocks.Infrastructure\MyERP.BuildingBlocks.Infrastructure.csproj" />
 	  <ProjectReference Include="..\MyERP.Modules.Identity.Application\MyERP.Modules.Identity.Application.csproj" />
 	  <ProjectReference Include="..\MyERP.Modules.Identity.Contracts\MyERP.Modules.Identity.Contracts.csproj" />
 	</ItemGroup>

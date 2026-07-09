@@ -8,7 +8,6 @@
 
   <ItemGroup>
     <Folder Include="Features\Roles\DTOs\" />
-    <Folder Include="Behaviors\" />
   </ItemGroup>
 
   <ItemGroup>

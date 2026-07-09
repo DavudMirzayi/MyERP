@@ -1,5 +1,6 @@
 ﻿using MyERP.BuildingBlocks.Application.Abstractions.Messaging;
 using MyERP.BuildingBlocks.Application.Abstractions.Tenancy;
+using MyERP.BuildingBlocks.Application.Abstractions.UnitOfWork;
 using MyERP.BuildingBlocks.Application.Results;
 using MyERP.Modules.Identity.Application.Abstractions.Security;
 using MyERP.Modules.Identity.Application.Errors;
@@ -15,12 +16,14 @@ namespace MyERP.Modules.Identity.Application.Features.Authentication.Register
         private readonly IUserRepository _userRepository;
         private readonly IPasswordHasher _passwordHasher;
         private readonly ITenantProvider _tenantProvider;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public RegisterUserCommandHandler(IUserRepository userRepository, IPasswordHasher passwordHasher, ITenantProvider tenantProvider)
+        public RegisterUserCommandHandler(IUserRepository userRepository, IPasswordHasher passwordHasher, ITenantProvider tenantProvider, IUnitOfWork unitOfWork)
         {
             _userRepository = userRepository;
             _passwordHasher = passwordHasher;
             _tenantProvider = tenantProvider;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<Result<RegisterUserResponse>> Handle(RegisterUserCommand request, CancellationToken cancellationToken)
@@ -74,18 +77,15 @@ namespace MyERP.Modules.Identity.Application.Features.Authentication.Register
 
             // ── Step 7: بررسی تکراری بودن (business rules) ────────────────
             if (await _userRepository.ExistsByEmailAsync(tenantId, email, cancellationToken))
-                return Result.Failure<RegisterUserResponse>(
-                    IdentityErrors.User.EmailAlreadyExists(email.Value));
+                return Result.Failure<RegisterUserResponse>(IdentityErrors.User.EmailAlreadyExists(email.Value));
 
             if (phoneNumber is not null &&
                 await _userRepository.ExistsByPhoneAsync(tenantId, phoneNumber, cancellationToken))
-            return Result.Failure<RegisterUserResponse>(
-                IdentityErrors.User.PhoneNumberAlreadyExists(phoneNumber.Value));
+                return Result.Failure<RegisterUserResponse>(IdentityErrors.User.PhoneNumberAlreadyExists(phoneNumber.Value));
 
             if (userName is not null &&
                 await _userRepository.ExistsByUserNameAsync(tenantId, userName, cancellationToken))
-                return Result.Failure<RegisterUserResponse>(
-                    IdentityErrors.User.UserNameAlreadyExists(userName.Value));
+                return Result.Failure<RegisterUserResponse>(IdentityErrors.User.UserNameAlreadyExists(userName.Value));
 
             // ── Step 8: ساخت User Aggregate ────────────────────────────
             var user = User.Register(
@@ -102,6 +102,7 @@ namespace MyERP.Modules.Identity.Application.Features.Authentication.Register
 
             // ── Step 10: ذخیره در Repository ────────────────────────────
             await _userRepository.AddAsync(user, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             // ── Step 11: برگرداندن Response ────────────────────────────
             return Result.Success(new RegisterUserResponse(

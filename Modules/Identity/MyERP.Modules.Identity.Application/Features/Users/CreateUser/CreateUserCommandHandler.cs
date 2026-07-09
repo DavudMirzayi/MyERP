@@ -1,5 +1,6 @@
 ﻿using MediatR;
 using MyERP.BuildingBlocks.Application.Abstractions.Tenancy;
+using MyERP.BuildingBlocks.Application.Abstractions.UnitOfWork;
 using MyERP.BuildingBlocks.Application.Results;
 using MyERP.Modules.Identity.Application.Abstractions;
 using MyERP.Modules.Identity.Application.Abstractions.Security;
@@ -16,13 +17,13 @@ namespace MyERP.Modules.Identity.Application.Features.Users.CreateUser
         private readonly IUserRepository _userRepository;
         private readonly IPasswordHasher _passwordHasher;
         private readonly ITenantProvider _tenantProvider;
-        private readonly IIdentityUnitOfWork _unitOfWork;
+        private readonly IUnitOfWork _unitOfWork;
 
         public CreateUserCommandHandler(
             IUserRepository userRepository,
             IPasswordHasher passwordHasher,
             ITenantProvider tenantProvider,
-            IIdentityUnitOfWork unitOfWork)
+            IUnitOfWork unitOfWork)
         {
             _userRepository = userRepository;
             _passwordHasher = passwordHasher;

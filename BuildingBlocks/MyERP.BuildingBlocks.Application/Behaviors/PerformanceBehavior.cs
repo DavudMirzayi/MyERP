@@ -1,15 +1,14 @@
 ﻿using MediatR;
 using Microsoft.Extensions.Logging;
 using MyERP.BuildingBlocks.Application.Abstractions.Identity;
-
+/// <summary>
+/// MediatR Pipeline Behavior برای شناسایی عملیات کند.
+/// اگر زمان اجرا از آستانه‌ی تعریف‌شده بیشتر شود، Warning لاگ می‌شود.
+/// این اطلاعات توسط OpenTelemetry جمع‌آوری می‌شود.
+/// </summary>
+/// 
 namespace MyERP.BuildingBlocks.Application.Behaviors
 {
-
-    /// <summary>
-    /// MediatR Pipeline Behavior برای شناسایی عملیات کند.
-    /// اگر زمان اجرا از آستانه‌ی تعریف‌شده بیشتر شود، Warning لاگ می‌شود.
-    /// این اطلاعات توسط OpenTelemetry جمع‌آوری می‌شود.
-    /// </summary>
     public sealed class PerformanceBehavior<TRequest, TResponse>
         : IPipelineBehavior<TRequest, TResponse>
         where TRequest : IRequest<TResponse>

@@ -1,5 +1,6 @@
 ﻿using MediatR;
 using MyERP.BuildingBlocks.Application.Abstractions.Identity;
+using MyERP.BuildingBlocks.Application.Abstractions.UnitOfWork;
 using MyERP.BuildingBlocks.Application.Results;
 using MyERP.Modules.Identity.Application.Abstractions;
 using MyERP.Modules.Identity.Application.Errors;
@@ -16,13 +17,13 @@ namespace MyERP.Modules.Identity.Application.Features.Authentication.LogoutAllSe
         private readonly ICurrentUser _currentUser;
         private readonly IUserTokenRepository _tokenRepository;
         private readonly IAuditLogRepository _auditRepository;
-        private readonly IIdentityUnitOfWork _unitOfWork;
+        private readonly IUnitOfWork _unitOfWork;
 
         public LogoutAllSessionsCommandHandler(
             ICurrentUser currentUser,
             IUserTokenRepository tokenRepository,
             IAuditLogRepository auditRepository,
-            IIdentityUnitOfWork unitOfWork)
+            IUnitOfWork unitOfWork)
         {
             _currentUser = currentUser;
             _tokenRepository = tokenRepository;

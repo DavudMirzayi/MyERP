@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.Options;
 using MyERP.BuildingBlocks.Application.Abstractions.Messaging;
 using MyERP.BuildingBlocks.Application.Abstractions.Tenancy;
+using MyERP.BuildingBlocks.Application.Abstractions.UnitOfWork;
 using MyERP.BuildingBlocks.Application.Errors;
 using MyERP.BuildingBlocks.Application.Results;
 using MyERP.Modules.Identity.Application.Abstractions;
@@ -28,7 +29,7 @@ namespace MyERP.Modules.Identity.Application.Features.Authentication.Login
         private readonly IPasswordHasher _passwordHasher;
         private readonly ITokenService _tokenService;
         private readonly ITenantProvider _tenantProvider;
-        private readonly IIdentityUnitOfWork _unitOfWork;
+        private readonly IUnitOfWork _unitOfWork;
         private readonly IdentitySecurityOptions _securityOptions;
 
         #region Ctor
@@ -41,7 +42,7 @@ namespace MyERP.Modules.Identity.Application.Features.Authentication.Login
     IPasswordHasher passwordHasher,
     ITokenService tokenService,
     ITenantProvider tenantProvider,
-    IIdentityUnitOfWork unitOfWork,
+    IUnitOfWork unitOfWork,
     IOptions<IdentitySecurityOptions> securityOptions)
         {
             _userRepository = userRepository;

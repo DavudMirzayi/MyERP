@@ -28,9 +28,8 @@ namespace MyERP.Modules.Identity.Application.Features.Authentication.Register
                 .Matches("[^a-zA-Z0-9]").WithErrorCode("Identity.Password.MissingSpecialChar");
 
             RuleFor(x => x.ConfirmPassword).Equal(x => x.Password)
-                .WithMessage("Passwords do not match.");
+               .WithErrorCode("Identity.Password.ConfirmNotMatch").WithMessage("Passwords do not match.");
 
-            RuleFor(x => x.TenantId).NotEmpty();
             RuleFor(x => x.FirstName).NotEmpty().MaximumLength(100);
             RuleFor(x => x.LastName).NotEmpty().MaximumLength(100);
 
@@ -43,9 +42,7 @@ namespace MyERP.Modules.Identity.Application.Features.Authentication.Register
             {
                 RuleFor(x => x.NationalCode).Matches(@"^\d{10}$");
             });
-
-
-
         }
     }
 }
+

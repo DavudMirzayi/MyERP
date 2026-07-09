@@ -1,7 +1,7 @@
 ﻿using MediatR;
+using MyERP.BuildingBlocks.Application.Abstractions.UnitOfWork;
 using MyERP.BuildingBlocks.Application.Errors;
 using MyERP.BuildingBlocks.Application.Results;
-using MyERP.Modules.Identity.Application.Abstractions;
 using MyERP.Modules.Identity.Application.Abstractions.Authentication;
 using MyERP.Modules.Identity.Application.Abstractions.Tokens;
 using MyERP.Modules.Identity.Application.Errors;
@@ -37,7 +37,7 @@ namespace MyERP.Modules.Identity.Application.Features.Authentication.RefreshToke
         private readonly IAuditLogRepository _auditLogRepository;
         private readonly IUserPermissionReader _permissionReader;
         private readonly ITokenService _tokenService;
-        private readonly IIdentityUnitOfWork _unitOfWork;
+        private readonly IUnitOfWork _unitOfWork;
 
         public RefreshTokenCommandHandler(
             IUserRepository userRepository,
@@ -45,7 +45,7 @@ namespace MyERP.Modules.Identity.Application.Features.Authentication.RefreshToke
             IAuditLogRepository auditLogRepository,
             IUserPermissionReader permissionReader,
             ITokenService tokenService,
-            IIdentityUnitOfWork unitOfWork)
+            IUnitOfWork unitOfWork)
         {
             _userRepository = userRepository;
             _userTokenRepository = userTokenRepository;

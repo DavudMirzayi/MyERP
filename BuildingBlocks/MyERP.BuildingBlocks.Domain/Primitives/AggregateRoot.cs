@@ -11,7 +11,7 @@ namespace MyERP.BuildingBlocks.Domain.Primitives
     /// این کلاس مسئول نگهداری و انتشار Domain Event ها نیز هست.
     /// </summary>
     /// <typeparam name="TId">نوع شناسه‌ی Aggregate Root</typeparam>
-    public abstract class AggregateRoot<TId> : Entity<TId> where TId : notnull
+    public abstract class AggregateRoot<TId> : Entity<TId> , IHasDomainEvents where TId : notnull
     {
         /// <summary>
         /// لیست داخلی Domain Event هایی که در طول عملیات روی این Aggregate رخ داده‌اند.

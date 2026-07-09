@@ -1,11 +1,17 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using MediatR;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using MyERP.Modules.Identity.Application.Abstractions;
+using MyERP.BuildingBlocks.Application.DomainEventDispatcher;
+using MyERP.BuildingBlocks.Application.Abstractions.UnitOfWork;
+using MyERP.BuildingBlocks.Infrastructure.DomainEvents;
+using MyERP.Modules.Identity.Application.Behaviors;
 using MyERP.Modules.Identity.Domain.Repositories;
+using MyERP.Modules.Identity.Infrastructure.Persistence.Accessors;
 using MyERP.Modules.Identity.Infrastructure.Persistence.DbContexts;
 using MyERP.Modules.Identity.Infrastructure.Persistence.Repositories;
 using MyERP.Modules.Identity.Infrastructure.UnitOfWork;
+using MyERP.BuildingBlocks.Domain.Primitives;
 
 namespace MyERP.Modules.Identity.Infrastructure.DependencyInjection
 {
@@ -14,10 +20,19 @@ namespace MyERP.Modules.Identity.Infrastructure.DependencyInjection
         public static IServiceCollection AddIdentityInfrastructure(this IServiceCollection services, IConfiguration configuration)
         {
             services.AddDbContext<IdentityDbContext>(options => options.UseSqlServer(configuration.GetConnectionString("DefaultConnectionString")));
-            services.AddScoped<IIdentityUnitOfWork, IdentityUnitOfWork>();
+
+            services.AddScoped<IUnitOfWork, IdentityUnitOfWork>();
+            services.AddScoped<IDomainEventsAccessor, IdentityDomainEventsAccessor>();
+            services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();
+
+            services.AddTransient(typeof(IPipelineBehavior<,>), typeof(DomainEventDispatcherBehavior<,>));
+
+            // Repositories
             services.AddScoped<IUserTokenRepository, UserTokenRepository>();
             services.AddScoped<IRoleRepository, RoleRepository>();
             services.AddScoped<IAuditLogRepository, AuditLogRepository>();
+
+
 
             return services;
         }
