@@ -36,21 +36,21 @@ namespace MyERP.Modules.Identity.Domain.Errors
 
         #endregion
 
-        #region PhoneNumber
+        #region MobileNumber
 
-        public static class PhoneNumber
+        public static class MobileNumber
         {
             /// <summary>شماره تلفن خالی یا null ارسال شده</summary>
             public static AppError Empty =>
-                AppError.Validation(code: "Identity.PhoneNumber.Empty", defaultMessage: "Phone number cannot be empty.");
+                AppError.Validation(code: "Identity.MobileNumber.Empty", defaultMessage: "Mobile number cannot be empty.");
 
             /// <summary>فرمت شماره تلفن معتبر نیست</summary>
             public static AppError InvalidFormat =>
-                AppError.Validation(code: "Identity.PhoneNumber.InvalidFormat", defaultMessage: "Phone number format is invalid.");
+                AppError.Validation(code: "Identity.MobileNumber.InvalidFormat", defaultMessage: "Mobile number format is invalid.");
 
             /// <summary>شماره یک موبایل ایرانی معتبر نیست</summary>
             public static AppError InvalidIranianMobile =>
-                AppError.Validation(code: "Identity.PhoneNumber.InvalidIranianMobile", defaultMessage: "Phone number must be a valid Iranian mobile number (+98 format).");
+                AppError.Validation(code: "Identity.MobileNumber.InvalidIranianMobile", defaultMessage: "Mobile number must be a valid Iranian mobile number (+98 format).");
         }
 
         #endregion

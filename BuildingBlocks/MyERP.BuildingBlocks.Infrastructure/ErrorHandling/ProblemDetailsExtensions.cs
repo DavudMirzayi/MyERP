@@ -1,12 +1,11 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using MyERP.BuildingBlocks.Application.Errors;
-using System.Globalization;
+using MyERP.BuildingBlocks.Infrastructure.Http;
 
 
 namespace MyERP.BuildingBlocks.Infrastructure.ErrorHandling
 {
-
     /// <summary>
     /// Extension methods for enriching RFC 7807 ProblemDetails responses.
     /// </summary>

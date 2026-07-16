@@ -10,6 +10,14 @@
     bool RequiresMfa = false);
 
 }
+//public sealed record LoginUserResponse(
+//    Guid UserId,
+//    string AccessToken,
+//    string RefreshToken,
+//    DateTime AccessTokenExpiresAtUtc,
+//    DateTime RefreshTokenExpiresAtUtc,
+//    string Status,
+//    IReadOnlyCollection<string> Roles);
 
 /// <summary>
 /// خروجی Use Case ورود کاربر.

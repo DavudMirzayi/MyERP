@@ -11,10 +11,12 @@ using MyERP.Modules.Identity.Api.Features.Authentication.RevokeToken;
 using MyERP.Modules.Identity.Api.Features.Users.ChangePassword;
 using MyERP.Modules.Identity.Application.Features.Authentication.Logout;
 using MyERP.Modules.Identity.Application.Features.Authentication.RefreshToken;
+using MyERP.Modules.Identity.Application.Features.Authentication.RegisterUser;
 using MyERP.Modules.Identity.Application.Features.Authentication.RevokeToken;
 using MyERP.Modules.Identity.Application.Features.Users.ActivateUser;
 using MyERP.Modules.Identity.Application.Features.Users.AssignRole;
 using MyERP.Modules.Identity.Application.Features.Users.ChangePassword;
+using MyERP.Modules.Identity.Application.Features.Users.CreateUser;
 using MyERP.Modules.Identity.Application.Features.Users.DeleteUser;
 using MyERP.Modules.Identity.Application.Features.Users.GetCurrentUser;
 using MyERP.Modules.Identity.Application.Features.Users.GetMySessions;
@@ -130,8 +132,36 @@ namespace MyERP.Modules.Identity.Api
                 return result.Match(Results.NoContent, error => error.ToHttpResult());
             }).RequireAuthorization();
 
+            group.MapPost("/register", RegisterUserAsync)
+                    .AllowAnonymous()
+                    .WithName("RegisterUser")
+                    .WithSummary("Registers a new user through self-service flow")
+                    .Produces<RegisterUserResponse>(StatusCodes.Status200OK)
+                    .ProducesProblem(StatusCodes.Status400BadRequest)
+                    .ProducesProblem(StatusCodes.Status409Conflict);
+
+            group.MapPost("/users", CreateUserAsync)
+                    .RequireAuthorization("Identity.Users.Create")
+                    .WithName("CreateUser")
+                    .WithSummary("Creates a new user by administrator")
+                    .Produces<CreateUserResponse>(StatusCodes.Status200OK)
+                    .ProducesProblem(StatusCodes.Status400BadRequest)
+                    .ProducesProblem(StatusCodes.Status403Forbidden)
+                    .ProducesProblem(StatusCodes.Status409Conflict);
 
             return app;
+        }
+
+        private static async Task<IResult> RegisterUserAsync(RegisterUserCommand command, ISender sender, CancellationToken cancellationToken)
+        {
+            var result = await sender.Send(command, cancellationToken);
+            return result.Match(Results.Ok, error => error.ToHttpResult());
+        }
+
+        private static async Task<IResult> CreateUserAsync(CreateUserCommand command, ISender sender, CancellationToken cancellationToken)
+        {
+            var result = await sender.Send(command, cancellationToken);
+            return result.Match(Results.Ok, error => error.ToHttpResult());
         }
     }
 

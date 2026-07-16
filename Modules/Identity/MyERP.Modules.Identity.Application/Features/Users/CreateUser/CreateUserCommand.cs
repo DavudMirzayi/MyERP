@@ -1,13 +1,18 @@
-﻿using MediatR;
-using MyERP.BuildingBlocks.Application.Results;
+﻿using MyERP.BuildingBlocks.Application.Abstractions.Messaging;
+using MyERP.Modules.Identity.Application.Features.Authentication.RegisterUser;
 
 namespace MyERP.Modules.Identity.Application.Features.Users.CreateUser
 {
     public sealed record CreateUserCommand(
-        string UserName,
-        string Email,
-        string FirstName,
-        string LastName,
-        string Password,
-        string? PhoneNumber = null) : IRequest<Result<Guid>>;
+            Guid UserId,
+            string FirstName,
+            string LastName,
+            string? NationalCode,
+            string Email,
+            string MobileNumber,
+            string UserName,
+            string Status,
+            string Password,
+            string ConfirmPassword,
+            IReadOnlyCollection<string> Roles) : ICommand<CreateUserResponse>;
 }

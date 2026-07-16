@@ -4,7 +4,6 @@ using MyERP.Modules.Identity.Domain.ValueObjects;
 
 namespace MyERP.Modules.Identity.Domain.Entities
 {
-
     public sealed class UserLoginMethod : Entity<Guid>
     {
         public Guid Id { get; private set; }
@@ -14,10 +13,12 @@ namespace MyERP.Modules.Identity.Domain.Entities
         public string? PasswordHash { get; private set; }
         public bool IsPrimary { get; private set; }
         public DateTime CreatedAtUtc { get; private set; }
+        //public string Provider { get; private set; } = string.Empty;
+        //public string Identifier { get; private set; } = string.Empty;
+        //public string SecretHash { get; private set; } = string.Empty;
 
-        // سازنده internal برای کنترل از داخل اسمبلی
-        internal UserLoginMethod(UserId userId, AuthenticationMethodType type,
-            string? providerIdentifier, string? passwordHash, bool isPrimary)
+        #region Ctor
+        internal UserLoginMethod(UserId userId, AuthenticationMethodType type, string? providerIdentifier, string? passwordHash, bool isPrimary)
         {
             Id = Guid.NewGuid();
             UserId = userId ?? throw new ArgumentNullException(nameof(userId));
@@ -28,9 +29,17 @@ namespace MyERP.Modules.Identity.Domain.Entities
             CreatedAtUtc = DateTime.UtcNow;
         }
 
-        // سازنده بدون پارامتر برای EF Core
-        private UserLoginMethod() { }
+        //private UserLoginMethod(Guid id, UserId userId, string provider, string identifier, string secretHash, bool isPrimary) : base(id)
+        //{
+        //    UserId = userId;
+        //    Provider = provider;
+        //    Identifier = identifier;
+        //    SecretHash = secretHash;
+        //    IsPrimary = isPrimary;
+        //}
 
+        private UserLoginMethod() { }
+        #endregion
         internal void UpdatePasswordHash(string newHash)
         {
             if (Type != AuthenticationMethodType.Password)

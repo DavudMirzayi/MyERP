@@ -2,7 +2,6 @@
 
 namespace MyERP.BuildingBlocks.Domain.Exceptions
 {
-
     /// <summary>
     /// خطای نقض قوانین کسب‌وکار
     /// </summary>
@@ -21,5 +20,4 @@ namespace MyERP.BuildingBlocks.Domain.Exceptions
         }
 
     }
-
 }

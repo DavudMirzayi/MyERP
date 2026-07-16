@@ -1,7 +1,6 @@
 ﻿namespace MyERP.Modules.Identity.Domain.Entities
 {
 
-
     /// <summary>
     /// نام نقش‌های استاندارد سیستم Identity.
     /// این کلاس برای جلوگیری از استفاده از Magic String در کد استفاده می‌شود.

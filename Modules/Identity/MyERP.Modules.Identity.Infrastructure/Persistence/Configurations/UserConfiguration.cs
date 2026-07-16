@@ -53,10 +53,10 @@ namespace MyERP.Modules.Identity.Infrastructure.Persistence.Configurations
                 .HasMaxLength(256)
                 .IsRequired();
 
-            builder.Property(x => x.PhoneNumber)
+            builder.Property(x => x.MobileNumber)
                 .HasConversion<string?>(
                     phone => phone == null ? null : phone.Value,
-                    value => value == null ? null : PhoneNumber.Create(value).Value)
+                    value => value == null ? null : MobileNumber.Create(value).Value)
                 .HasMaxLength(20);
 
             builder.Property(x => x.NationalCode)
@@ -73,7 +73,7 @@ namespace MyERP.Modules.Identity.Infrastructure.Persistence.Configurations
             builder.Property(x => x.EmailConfirmed)
                 .IsRequired();
 
-            builder.Property(x => x.PhoneConfirmed)
+            builder.Property(x => x.MobileConfirmed)
                 .IsRequired();
 
             builder.Property(x => x.MfaEnabled)
@@ -134,7 +134,7 @@ namespace MyERP.Modules.Identity.Infrastructure.Persistence.Configurations
             builder.HasIndex(x => new { x.TenantId, x.Email })
                 .IsUnique();
 
-            builder.HasIndex(x => new { x.TenantId, x.PhoneNumber })
+            builder.HasIndex(x => new { x.TenantId, x.MobileNumber })
                 .IsUnique();
 
             builder.HasIndex(x => new { x.TenantId, x.NationalCode })

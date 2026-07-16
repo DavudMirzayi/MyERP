@@ -1,10 +1,11 @@
 ﻿using MediatR;
+using MyERP.BuildingBlocks.Application.Abstractions.Messaging;
 using MyERP.BuildingBlocks.Application.Abstractions.Tenancy;
 using MyERP.BuildingBlocks.Application.Abstractions.UnitOfWork;
 using MyERP.BuildingBlocks.Application.Results;
-using MyERP.Modules.Identity.Application.Abstractions;
 using MyERP.Modules.Identity.Application.Abstractions.Security;
 using MyERP.Modules.Identity.Application.Errors;
+using MyERP.Modules.Identity.Application.Features.Authentication.RegisterUser;
 using MyERP.Modules.Identity.Domain.Entities;
 using MyERP.Modules.Identity.Domain.Enums;
 using MyERP.Modules.Identity.Domain.Repositories;
@@ -12,18 +13,14 @@ using MyERP.Modules.Identity.Domain.ValueObjects;
 
 namespace MyERP.Modules.Identity.Application.Features.Users.CreateUser
 {
-    internal sealed class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Result<Guid>>
+    internal sealed class CreateUserCommandHandler : ICommandHandler<CreateUserCommand, CreateUserResponse>
     {
         private readonly IUserRepository _userRepository;
         private readonly IPasswordHasher _passwordHasher;
         private readonly ITenantProvider _tenantProvider;
         private readonly IUnitOfWork _unitOfWork;
 
-        public CreateUserCommandHandler(
-            IUserRepository userRepository,
-            IPasswordHasher passwordHasher,
-            ITenantProvider tenantProvider,
-            IUnitOfWork unitOfWork)
+        public CreateUserCommandHandler(IUserRepository userRepository, IPasswordHasher passwordHasher, ITenantProvider tenantProvider, IUnitOfWork unitOfWork)
         {
             _userRepository = userRepository;
             _passwordHasher = passwordHasher;
@@ -31,65 +28,93 @@ namespace MyERP.Modules.Identity.Application.Features.Users.CreateUser
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<Result<Guid>> Handle(
-            CreateUserCommand request,
-            CancellationToken cancellationToken)
+        public async Task<Result<CreateUserResponse>> Handle(CreateUserCommand request, CancellationToken cancellationToken)
         {
-            // ۱. بررسی Tenant
-            if (!_tenantProvider.HasTenant)
-                return Result.Failure<Guid>(IdentityErrors.Tenant.NotResolved());
+            // ── Step 1: TenantId ────────────────────────────────
+            // TenantId از context فعلی درخواست گرفته می‌شود، نه از request body
+            var tenantGuid = _tenantProvider.GetCurrentTenantId();
+            var tenantId = TenantId.Create(tenantGuid);
 
-            var tenantId = TenantId.Create(_tenantProvider.TenantId);
-
-            // ۲. ساخت Value Objects باررسی خطا
+            // ── Step 2: Email────────────────────────────────
             var emailResult = Email.Create(request.Email);
             if (emailResult.IsFailure)
-                return Result.Failure<Guid>(emailResult.Error);
+                return Result.Failure<CreateUserResponse>(emailResult.Error);
+            var email = emailResult.Value;
 
+            // ── Step 3: FullName ────────────────────────────────
             var fullNameResult = FullName.Create(request.FirstName, request.LastName);
             if (fullNameResult.IsFailure)
-                return Result.Failure<Guid>(fullNameResult.Error);
+                return Result.Failure<CreateUserResponse>(fullNameResult.Error);
+            var fullName = fullNameResult.Value;
 
-            var userNameResult = UserName.Create(request.UserName);
-            if (userNameResult.IsFailure)
-                return Result.Failure<Guid>(userNameResult.Error);
-
-            // ۳. بررسی تکراری نبودن ایمیل
-            if (await _userRepository.ExistsByEmailAsync(tenantId, emailResult.Value, cancellationToken))
-                return Result.Failure<Guid>(IdentityErrors.User.EmailAlreadyExists(request.Email));
-
-            // ۴. PhoneNumber اختیاری است
-            PhoneNumber? phoneNumber = null;
-            if (!string.IsNullOrWhiteSpace(request.PhoneNumber))
+            // ── Step 4: UserName (اختیاری) ────────────────────────
+            UserName? userName = null;
+            if (!string.IsNullOrWhiteSpace(request.UserName))
             {
-                var phoneResult = PhoneNumber.Create(request.PhoneNumber);
-                if (phoneResult.IsFailure)
-                    return Result.Failure<Guid>(phoneResult.Error);
-
-                phoneNumber = phoneResult.Value;
+                var userNameResult = UserName.Create(request.UserName);
+                if (userNameResult.IsFailure)
+                    return Result.Failure<CreateUserResponse>(userNameResult.Error);
+                userName = userNameResult.Value;
             }
 
-            // ۵. ساخت User —ترتیب: tenantId, email, fullName, userName, phoneNumber
+            // ── Step 5: mobileNumber (اختیاری) ────────────────────────────────
+            MobileNumber? mobileNumber = null;
+            if (!string.IsNullOrWhiteSpace(request.MobileNumber))
+            {
+                var phoneResult = MobileNumber.Create(request.MobileNumber);
+                if (phoneResult.IsFailure)
+                    return Result.Failure<CreateUserResponse>(phoneResult.Error);
+                mobileNumber = phoneResult.Value;
+            }
+
+            // ── Step 6: NationalCode (اختیاری) ────────────────────────
+            NationalCode? nationalCode = null;
+            if (!string.IsNullOrWhiteSpace(request.NationalCode))
+            {
+                var nationalCodeResult = NationalCode.Create(request.NationalCode);
+                if (nationalCodeResult.IsFailure)
+                    return Result.Failure<CreateUserResponse>(nationalCodeResult.Error);
+                nationalCode = nationalCodeResult.Value;
+            }
+
+            // ── Step 7: بررسی تکراری بودن (business rules) ────────────────
+            if (await _userRepository.ExistsByEmailAsync(tenantId, email, cancellationToken))
+                return Result.Failure<CreateUserResponse>(IdentityErrors.User.EmailAlreadyExists(email.Value));
+
+            if (mobileNumber is not null &&
+                await _userRepository.ExistsByMobileNumberAsync(tenantId, mobileNumber, cancellationToken))
+                return Result.Failure<CreateUserResponse>(IdentityErrors.User.MobileNumberAlreadyExists(mobileNumber.Value));
+
+            if (userName is not null &&
+                await _userRepository.ExistsByUserNameAsync(tenantId, userName, cancellationToken))
+                return Result.Failure<CreateUserResponse>(IdentityErrors.User.UserNameAlreadyExists(userName.Value));
+
+            // ── Step 8: ساخت User Aggregate ────────────────────────────
             var user = User.Register(
-                tenantId,
-                emailResult.Value,
-                fullNameResult.Value,
-                userNameResult.Value,
-                phoneNumber);
+                tenantId: tenantId,
+                email: email,
+                fullName: fullName,
+                userName: userName,
+                mobileNumber: mobileNumber,
+                nationalCode: nationalCode);
 
-            // ۶. هش کردن پسورد
-            var passwordHash = _passwordHasher.HashPassword(request.Password);
-            user.AddLoginMethod(
-                AuthenticationMethodType.Password,
-                passwordHash: passwordHash,
-                isPrimary: true);
+            // ── Step 9: افزودن Login Method ────────────────────────────
+            var hashedPassword = _passwordHasher.HashPassword(request.Password);
+            user.AddLoginMethod(AuthenticationMethodType.Password, hashedPassword);
 
-            // ۷. ذخیره‌سازی
+            // ── Step 10: ذخیره در Repository ────────────────────────────
             await _userRepository.AddAsync(user, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-            return Result.Success(user.Id.Value);
+            // ── Step 11: برگرداندن Response ────────────────────────────
+            return Result.Success(new CreateUserResponse(
+                UserId: user.Id.Value,
+                Email: user.Email.Value,
+                UserName: user.UserName?.Value,
+                EmailConfirmed: user.EmailConfirmed));
         }
+
     }
+
 
 }

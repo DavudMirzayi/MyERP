@@ -22,21 +22,16 @@ namespace MyERP.Modules.Identity.Application.Features.Authentication.Login
                 .MinimumLength(6).WithErrorCode("Identity.Identifier.TooPour")
                 .MaximumLength(256).WithErrorCode("Identity.Identifier.TooLong");
 
-            /// <summary>
-            /// رمز عبور باید وجود داشته باشد.
-            /// </summary>
             RuleFor(x => x.Password)
                 .NotEmpty().WithErrorCode("Identity.Password.Required")
-                .MinimumLength(6).WithErrorCode("Identity.Password.MinimumLength");
+                .MinimumLength(6).WithErrorCode("Identity.Password.MinimumLength")
+                .MaximumLength(128).WithErrorCode("Identity.Password.MaximumLength");
 
-            /// <summary>
-            /// DeviceId اگر ارسال شود نباید بیش از حد طولانی باشد.
-            /// </summary>
-            RuleFor(x => x.DeviceId).MaximumLength(200).When(x => x.DeviceId != null);
+            RuleFor(x => x.DeviceId).MaximumLength(128).When(x => !string.IsNullOrWhiteSpace(x.DeviceId));
 
-            RuleFor(x => x.IpAddress).MaximumLength(64).When(x => x.IpAddress != null);
+            RuleFor(x => x.IpAddress).MaximumLength(64).When(x => !string.IsNullOrWhiteSpace(x.IpAddress));
 
-            RuleFor(x => x.UserAgent).MaximumLength(500).When(x => x.UserAgent != null);
+            RuleFor(x => x.UserAgent).MaximumLength(512).When(x => !string.IsNullOrWhiteSpace(x.UserAgent)); ;
         }
     }
 }

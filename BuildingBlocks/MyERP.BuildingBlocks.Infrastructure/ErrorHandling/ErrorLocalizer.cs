@@ -4,12 +4,11 @@ using MyERP.BuildingBlocks.Application.Errors;
 using MyERP.BuildingBlocks.Application.Resources;
 using System.Globalization;
 
+/// <summary>
+/// Default implementation that resolves localized messages from RESX resources.
+/// </summary>
 namespace MyERP.BuildingBlocks.Infrastructure.ErrorHandling
 {
-
-    /// <summary>
-    /// Default implementation that resolves localized messages from RESX resources.
-    /// </summary>
     public sealed class ErrorLocalizer : IErrorLocalizer
     {
         private readonly IStringLocalizer<SharedResource> _localizer;

@@ -5,7 +5,7 @@ using MyERP.Modules.Identity.Domain.Repositories;
 
 namespace MyERP.Modules.Identity.Application.Features.Users.GetUsers
 {
-    public sealed class GetUsersQueryHandler : IRequestHandler<GetUsersQuery, Result<IReadOnlyCollection<UserListItem>>>
+    public sealed class GetUsersQueryHandler : IRequestHandler<GetUsersQuery, Result<IReadOnlyCollection<UserListDto>>>
     {
         private readonly IUserRepository _userRepository;
         private readonly IRoleRepository _roleRepository;
@@ -16,7 +16,7 @@ namespace MyERP.Modules.Identity.Application.Features.Users.GetUsers
 
         }
 
-        public async Task<Result<IReadOnlyCollection<UserListItem>>> Handle(GetUsersQuery request, CancellationToken cancellationToken)
+        public async Task<Result<IReadOnlyCollection<UserListDto>>> Handle(GetUsersQuery request, CancellationToken cancellationToken)
         {
             var users = await _userRepository.GetAllAsync(cancellationToken);
 
@@ -26,7 +26,7 @@ namespace MyERP.Modules.Identity.Application.Features.Users.GetUsers
             var response = users.Select(u => {
                 var roleNames = u.Roles.Select(ur => roles.FirstOrDefault(r => r.Id == ur.RoleId)?.Name ?? "Unknown").ToList();
 
-                return new UserListItem(
+                return new UserListDto(
                     u.Id.Value,
                     u.UserName.Value,
                     u.Email.Value,
@@ -37,7 +37,7 @@ namespace MyERP.Modules.Identity.Application.Features.Users.GetUsers
                 );
             }).ToList();
 
-            return Result.Success<IReadOnlyCollection<UserListItem>>((IReadOnlyCollection<UserListItem>)response);
+            return Result.Success<IReadOnlyCollection<UserListDto>>((IReadOnlyCollection<UserListDto>)response);
         }
 
     }

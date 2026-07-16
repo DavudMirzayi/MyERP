@@ -4,11 +4,11 @@ namespace MyERP.Modules.Identity.Application.Abstractions.Tokens
 {
     public interface ITokenService
     {
-        AccessTokenResult GenerateAccessToken(TokenGenerationContext context);
+        AccessTokenResponse GenerateAccessToken(TokenGenerationContext context);
 
-        RefreshTokenResult GenerateRefreshToken();
+        RefreshTokenResponse GenerateRefreshToken();
 
-        TokenPairResult GenerateTokenPair(TokenGenerationContext context);
+        TokenPairResponse GenerateTokenPair(TokenGenerationContext context);
 
         string HashRefreshToken(string refreshToken);
 
@@ -17,7 +17,6 @@ namespace MyERP.Modules.Identity.Application.Abstractions.Tokens
         DateTimeOffset GetAccessTokenExpiresAtUtc();
 
         DateTimeOffset GetRefreshTokenExpiresAtUtc();
-
 
     }
 }

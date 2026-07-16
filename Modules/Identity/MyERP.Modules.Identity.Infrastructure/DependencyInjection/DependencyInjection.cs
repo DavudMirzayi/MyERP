@@ -2,16 +2,18 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using MyERP.BuildingBlocks.Application.DomainEventDispatcher;
 using MyERP.BuildingBlocks.Application.Abstractions.UnitOfWork;
+using MyERP.BuildingBlocks.Application.Behaviors;
+using MyERP.BuildingBlocks.Application.DomainEventDispatcher;
+using MyERP.BuildingBlocks.Domain.Primitives;
 using MyERP.BuildingBlocks.Infrastructure.DomainEvents;
-using MyERP.Modules.Identity.Application.Behaviors;
+using MyERP.Modules.Identity.Contracts.Abstractions;
 using MyERP.Modules.Identity.Domain.Repositories;
 using MyERP.Modules.Identity.Infrastructure.Persistence.Accessors;
 using MyERP.Modules.Identity.Infrastructure.Persistence.DbContexts;
 using MyERP.Modules.Identity.Infrastructure.Persistence.Repositories;
+using MyERP.Modules.Identity.Infrastructure.Services;
 using MyERP.Modules.Identity.Infrastructure.UnitOfWork;
-using MyERP.BuildingBlocks.Domain.Primitives;
 
 namespace MyERP.Modules.Identity.Infrastructure.DependencyInjection
 {
@@ -31,6 +33,8 @@ namespace MyERP.Modules.Identity.Infrastructure.DependencyInjection
             services.AddScoped<IUserTokenRepository, UserTokenRepository>();
             services.AddScoped<IRoleRepository, RoleRepository>();
             services.AddScoped<IAuditLogRepository, AuditLogRepository>();
+
+            services.AddScoped<IUserAccessService, IdentityAccessService>();
 
 
 

@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace MyERP.Modules.Identity.Application.Constants
+﻿namespace MyERP.Modules.Identity.Application.Constants
 {
     /// <summary>
     /// سطح اهمیت رخدادهای Audit.

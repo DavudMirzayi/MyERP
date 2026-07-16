@@ -25,7 +25,7 @@ namespace MyERP.Modules.Identity.Infrastructure.Authentication
             _securityOptions = securityOptions;
         }
 
-        public AccessTokenResult GenerateAccessToken(TokenGenerationContext context)
+        public AccessTokenResponse GenerateAccessToken(TokenGenerationContext context)
         {
 
 
@@ -84,14 +84,14 @@ namespace MyERP.Modules.Identity.Infrastructure.Authentication
 
             var tokenString = new JwtSecurityTokenHandler().WriteToken(token);
 
-            return new AccessTokenResult(
+            return new AccessTokenResponse(
                 tokenString,
                 "Bearer",
                 expires,
                 jwtId);
         }
 
-        public RefreshTokenResult GenerateRefreshToken()
+        public RefreshTokenResponse GenerateRefreshToken()
         {
             var bytes = RandomNumberGenerator.GetBytes(_refreshTokenOptions.SizeBytes);
 
@@ -99,16 +99,16 @@ namespace MyERP.Modules.Identity.Infrastructure.Authentication
 
             var expires = DateTime.UtcNow.AddDays(_refreshTokenOptions.LifetimeDays);
 
-            return new RefreshTokenResult(refreshToken, expires);
+            return new RefreshTokenResponse(refreshToken, expires);
         }
 
-        public TokenPairResult GenerateTokenPair(TokenGenerationContext context)
+        public TokenPairResponse GenerateTokenPair(TokenGenerationContext context)
         {
             var accessToken = GenerateAccessToken(context);
 
             var refreshToken = GenerateRefreshToken();
 
-            return new TokenPairResult(accessToken, refreshToken);
+            return new TokenPairResponse(accessToken, refreshToken);
         }
 
         public string HashRefreshToken(string refreshToken)

@@ -23,12 +23,6 @@
 
 
   <ItemGroup>
-    <Folder Include="Abstractions\Persistence\" />
-  </ItemGroup>
-
-
-
-  <ItemGroup>
     <ProjectReference Include="..\MyERP.BuildingBlocks.Domain\MyERP.BuildingBlocks.Domain.csproj" />
   </ItemGroup>
 

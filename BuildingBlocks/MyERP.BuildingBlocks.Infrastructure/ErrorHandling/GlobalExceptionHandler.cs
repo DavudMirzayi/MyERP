@@ -8,14 +8,12 @@ using MyERP.BuildingBlocks.Application.Exceptions;
 using MyERP.BuildingBlocks.Domain.Exceptions;
 using System.Globalization;
 
-
+/// <summary>
+/// Centralized exception handler that converts exceptions into standardized ProblemDetails responses.
+/// This is the last line of defense for unexpected exceptions and domain exceptions.
+/// </summary>
 namespace MyERP.BuildingBlocks.Infrastructure.ErrorHandling
 {
-
-    /// <summary>
-    /// Centralized exception handler that converts exceptions into standardized ProblemDetails responses.
-    /// This is the last line of defense for unexpected exceptions and domain exceptions.
-    /// </summary>
     public sealed class GlobalExceptionHandler : IExceptionHandler
     {
         private readonly ILogger<GlobalExceptionHandler> _logger;

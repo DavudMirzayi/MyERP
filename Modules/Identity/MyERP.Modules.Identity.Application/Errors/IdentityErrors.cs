@@ -1,22 +1,22 @@
 ﻿using MyERP.BuildingBlocks.Application.Errors;
 using MyERP.Modules.Identity.Domain.ValueObjects;
 using static MyERP.Modules.Identity.Domain.Errors.IdentityDomainErrors;
-
+using static System.Runtime.InteropServices.JavaScript.JSType;
+/// <summary>
+/// کاتالوگ مرکزی تمام خطاهای مربوط به ماژول Identity
+/// 
+/// هدف این کلاس:
+/// - جلوگیری از پراکندگی ErrorCode ها در کل سیستم
+/// - ثابت نگه داشتن کدهای خطا برای کلاینت‌ها
+/// - ساده کردن Localization
+/// - ساده کردن Logging و Monitoring
+/// 
+/// تمام Handler ها، Validator ها و سرویس‌های Application
+/// باید فقط از خطاهای تعریف شده در این کلاس استفاده کنند.
+/// </summary>
+/// 
 namespace MyERP.Modules.Identity.Application.Errors
 {
-
-    /// <summary>
-    /// کاتالوگ مرکزی تمام خطاهای مربوط به ماژول Identity
-    /// 
-    /// هدف این کلاس:
-    /// - جلوگیری از پراکندگی ErrorCode ها در کل سیستم
-    /// - ثابت نگه داشتن کدهای خطا برای کلاینت‌ها
-    /// - ساده کردن Localization
-    /// - ساده کردن Logging و Monitoring
-    /// 
-    /// تمام Handler ها، Validator ها و سرویس‌های Application
-    /// باید فقط از خطاهای تعریف شده در این کلاس استفاده کنند.
-    /// </summary>
     public static class IdentityErrors
     {
 
@@ -29,6 +29,7 @@ namespace MyERP.Modules.Identity.Application.Errors
         {
             public static AppError NotFound(Guid userId) =>
                 AppError.NotFound(code: "Identity.User.NotFound", defaultMessage: "User was not found.", parameters: ErrorParameters.Create(("UserId", userId)));
+
             public static AppError Unauthenticated(string userName) =>
                 AppError.Unauthorized(code: "Identity.User.Unauthenticated", defaultMessage: "User is not authenticated." ,parameters: ErrorParameters.Create(("UserName", userName)));
 
@@ -42,11 +43,14 @@ namespace MyERP.Modules.Identity.Application.Errors
             public static AppError EmailAlreadyExists(string email) =>
                 AppError.Conflict(code: "Identity.User.EmailAlreadyExists", defaultMessage: "Email address is already used.", parameters: ErrorParameters.Create(("Email", email)));
 
-            public static AppError PhoneNumberAlreadyExists(string phoneNumber) =>
-                AppError.Conflict(code: "Identity.User.PhoneNumberAlreadyExists", defaultMessage: "Phone number is already used.", parameters: ErrorParameters.Create(("PhoneNumber", phoneNumber)));
+            public static AppError MobileNumberAlreadyExists(string mobileNumber) =>
+                AppError.Conflict(code: "Identity.User.MobilrNumberAlreadyExists", defaultMessage: "Mobile number is already used.", parameters: ErrorParameters.Create(("MobileNumber", mobileNumber)));
 
             public static AppError UserNameAlreadyExists(string userName) =>
                 AppError.Conflict(code: "Identity.User.UserNameAlreadyExists", defaultMessage: "Username is already used.", parameters: ErrorParameters.Create(("UserName", userName)));
+
+            public static AppError NationalCodeAlreadyExists(string nationalCode) =>
+                 AppError.Conflict(code: "Identity.User.NationalCodeAlreadyExists", defaultMessage: "National code is already used.", parameters: ErrorParameters.Create(("NationalCode", nationalCode)));
 
             public static AppError Suspended(Guid userId) =>
                 AppError.Forbidden(code: "Identity.User.Suspended", defaultMessage: "The user account is suspended.", parameters: ErrorParameters.Create(("UserId", userId)));
@@ -79,24 +83,24 @@ namespace MyERP.Modules.Identity.Application.Errors
                 AppError.Validation(code: "Identity.Registration.InvalidEmail", defaultMessage: "Email address format is invalid.", parameters: ErrorParameters.Create(("Email", email)));
 
 
-            public static AppError InvalidPhoneNumber(string? phoneNumber = null) =>
-                AppError.Validation(code: "Identity.Registration.InvalidPhoneNumber", defaultMessage: "Phone number format is invalid.", parameters: ErrorParameters.Create(("PhoneNumber", phoneNumber)));
+            public static AppError InvalidMobileNumber(string? mobileNumber = null) =>
+                AppError.Validation(code: "Identity.Registration.InvalidMobileNumber", defaultMessage: "Mobile number format is invalid.", parameters: ErrorParameters.Create(("MobileNumber", mobileNumber)));
 
-            public static AppError EmptyPhoneNumber(string? phoneNumber = null) =>
-                AppError.Validation(code: "Identity.Registration.EmptyPhoneNumber", defaultMessage: "Phone number can not be empty.", parameters: ErrorParameters.Create(("PhoneNumber", phoneNumber)));
+            public static AppError EmptyMobileNumber(string? mobileNumber = null) =>
+                AppError.Validation(code: "Identity.Registration.EmptymobileNumber", defaultMessage: "Mobile number can not be empty.", parameters: ErrorParameters.Create(("MobileNumber", mobileNumber)));
 
-            public static AppError PhoneNumberAlreadyExists(string? phoneNumber = null) =>
-                AppError.Conflict(code: "Identity.Registration.PhoneNumberAlreadyExists", defaultMessage: "Phone number already exists.", parameters: ErrorParameters.Create(("PhoneNumber", phoneNumber)));
+            public static AppError MobileNumberAlreadyExists(string? mobileNumber = null) =>
+                AppError.Conflict(code: "Identity.Registration.MobileNumberAlreadyExists", defaultMessage: "Mobile number already exists.", parameters: ErrorParameters.Create(("MobileNumber", mobileNumber)));
 
 
-            public static AppError EmptyNationalCode(string? phoneNumber = null) =>
-                AppError.Validation(code: "Identity.Registration.EmptyNationalCode", defaultMessage: " National Code can not be empty.", parameters: ErrorParameters.Create(("PhoneNumber", phoneNumber)));
+            public static AppError EmptyNationalCode(string? mobileNumber = null) =>
+                AppError.Validation(code: "Identity.Registration.EmptyNationalCode", defaultMessage: " National Code can not be empty.", parameters: ErrorParameters.Create(("MobileNumber", mobileNumber)));
 
             public static AppError InvalidNationalCode(string? nationalCode = null) =>
                 AppError.Validation(code: "Identity.Registration.InvalidNationalCode", defaultMessage: "National code format is invalid.", parameters: ErrorParameters.Create(("NationalCode", nationalCode)));
 
-            public static AppError NationalCodeAlreadyExists(string? phoneNumber = null) =>
-                AppError.Conflict(code: "Identity.Registration.NationalCodeAlreadyExists", defaultMessage: "National code already exists.", parameters: ErrorParameters.Create(("PhoneNumber", phoneNumber)));
+            public static AppError NationalCodeAlreadyExists(string? mobileNumber = null) =>
+                AppError.Conflict(code: "Identity.Registration.NationalCodeAlreadyExists", defaultMessage: "National code already exists.", parameters: ErrorParameters.Create(("MobileNumber", mobileNumber)));
 
 
 
@@ -123,8 +127,8 @@ namespace MyERP.Modules.Identity.Application.Errors
             public static AppError EmailNotConfirmed(string? email = null) =>
                 AppError.Forbidden(code: "Identity.Authentication.EmailNotConfirmed", defaultMessage: "Email address is not confirmed.", parameters: ErrorParameters.Create(("Email", email)));
 
-            public static AppError PhoneNotConfirmed(string? phoneNumber = null) =>
-                AppError.Forbidden(code: "Identity.Authentication.PhoneNotConfirmed", defaultMessage: "Phone number is not confirmed.", parameters: ErrorParameters.Create(("PhoneNumber", phoneNumber)));
+            public static AppError PhoneNotConfirmed(string? mobileNumber = null) =>
+                AppError.Forbidden(code: "Identity.Authentication.PhoneNotConfirmed", defaultMessage: "Phone number is not confirmed.", parameters: ErrorParameters.Create(("mobileNumber", mobileNumber)));
 
             public static AppError InvalidToken(string? purpose = null) =>
                 AppError.Unauthorized(code: "Identity.Authentication.InvalidToken", defaultMessage: "The provided token is invalid.", parameters: ErrorParameters.Create(("Purpose", purpose)));
@@ -146,6 +150,10 @@ namespace MyERP.Modules.Identity.Application.Errors
 
             public static AppError SessionRevoked(string? sessionId = null) =>
                 AppError.Unauthorized(code: "Identity.Authentication.SessionRevoked", defaultMessage: "Authentication session has been revoked.", parameters: ErrorParameters.Create(("SessionId", sessionId)));
+
+            public static AppError InvalidLoginIdentifier() =>
+                AppError.Unauthorized(code: "Identity.Authentication.InvalidLoginIdentifier", defaultMessage: "Login identifier is invalid.", parameters: null);
+
         }
 
         #endregion
@@ -169,6 +177,9 @@ namespace MyERP.Modules.Identity.Application.Errors
 
             public static AppError CannotRemoveLastAdmin(Guid userId, Guid roleId) =>
                 AppError.BusinessRule(code: "Identity.Role.CannotRemoveLastAdmin", defaultMessage: "The last administrator role cannot be removed.", parameters: ErrorParameters.Create(("UserId", userId), ("RoleId", roleId)));
+
+            public static AppError DefaultRoleNotConfigured(Guid roleId) =>
+                AppError.Failure(code: "Identity.Role.DefaultRoleNotConfigured", defaultMessage: "Default role is not configured.", parameters: ErrorParameters.Create(("RoleId", roleId)));
 
         }
 

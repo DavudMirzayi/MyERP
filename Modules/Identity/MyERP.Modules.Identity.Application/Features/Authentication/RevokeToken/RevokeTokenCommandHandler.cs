@@ -3,6 +3,7 @@ using MyERP.BuildingBlocks.Application.Abstractions.UnitOfWork;
 using MyERP.BuildingBlocks.Application.Results;
 using MyERP.Modules.Identity.Application.Abstractions.Tokens;
 using MyERP.Modules.Identity.Application.Errors;
+using MyERP.Modules.Identity.Application.Features.Authentication.Tokens;
 using MyERP.Modules.Identity.Domain.Repositories;
 
 namespace MyERP.Modules.Identity.Application.Features.Authentication.RevokeToken
@@ -25,12 +26,12 @@ namespace MyERP.Modules.Identity.Application.Features.Authentication.RevokeToken
             var hash = _tokenService.HashRefreshToken(request.RefreshToken);
             var token = await _tokenRepository.GetByTokenHashAsync(hash, "RefreshToken", cancellationToken);
 
-            if (token is null || !token.IsActive)
+            if (token is null || !token.IsActive(DateTime.UtcNow))
             {
                 return Result.Failure(IdentityErrors.Token.Invalid("RefreshToken"));
             }
 
-            token.Revoke("Revoked by user/admin request.");
+            token.Revoke(IdentityRevocationReasons.Logout, DateTime.UtcNow);
             await _tokenRepository.UpdateAsync(token, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 

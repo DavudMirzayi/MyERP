@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using MassTransit;
+using Microsoft.EntityFrameworkCore;
 using MyERP.Modules.Identity.Domain.Entities;
 using MyERP.Modules.Identity.Domain.Repositories;
 using MyERP.Modules.Identity.Domain.ValueObjects;
@@ -33,6 +34,18 @@ namespace MyERP.Modules.Identity.Infrastructure.Persistence.Repositories
             return await _context.Roles
                 .Include(x => x.Permissions)
                 .FirstOrDefaultAsync(x => x.Name == roleName.ToLower(), cancellationToken);
+        }
+
+        public async Task<IReadOnlyCollection<Role>> GetByNamesAsync(IReadOnlyCollection<string> roleNames, CancellationToken cancellationToken = default)
+        {
+            if (roleNames.Count == 0)
+            {
+                return Array.Empty<Role>();
+            }
+
+            return await _context.Roles
+                .Where(x => roleNames.Contains(x.Name))
+                .ToListAsync(cancellationToken);
         }
 
         public async Task<bool> ExistsByNameAsync(string roleName, CancellationToken cancellationToken = default)

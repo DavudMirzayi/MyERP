@@ -2,7 +2,6 @@
 
 namespace MyERP.BuildingBlocks.Domain.Exceptions
 {
-
     /// <summary>
     /// پایه‌ترین Exception برای خطاهای Domain
     /// </summary>
@@ -34,20 +33,4 @@ namespace MyERP.BuildingBlocks.Domain.Exceptions
                 new ReadOnlyDictionary<string, object?>(new Dictionary<string, object?>());
         }
     }
-
-
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-

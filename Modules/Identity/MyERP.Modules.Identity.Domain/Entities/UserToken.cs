@@ -1,4 +1,6 @@
 ﻿using MyERP.BuildingBlocks.Domain.Primitives;
+using MyERP.Modules.Identity.Domain.Enums;
+using MyERP.Modules.Identity.Domain.Rules;
 using MyERP.Modules.Identity.Domain.ValueObjects;
 
 namespace MyERP.Modules.Identity.Domain.Entities
@@ -6,171 +8,99 @@ namespace MyERP.Modules.Identity.Domain.Entities
 
     public sealed class UserToken : Entity<Guid>
     {
+        #region Properties
         public UserId UserId { get; private set; }
-
-        /// <summary>
-        /// نوع توکن
-        /// مانند:
-        /// RefreshToken
-        /// EmailConfirmation
-        /// PasswordReset
-        /// </summary>
-        public string TokenType { get; private set; }   // "RefreshToken" | "EmailConfirmation" | "PasswordReset" | "TotpSecret"
-
-        /// <summary>
-        /// Hash توکن
-        /// 
-        /// توکن واقعی هرگز ذخیره نمی‌شود.
-        /// فقط Hash آن در دیتابیس نگهداری می‌شود.
-        /// </summary>
+        public UserTokenType TokenType { get; private set; }
         public string TokenHash { get; private set; } = default!;
-
-        /// <summary>
-        /// زمان ایجاد توکن
-        /// </summary>
         public DateTime CreatedAtUtc { get; private set; }
-
-        /// <summary>
-        /// زمان انقضا
-        /// </summary>
         public DateTime ExpiresAtUtc { get; private set; }
-
-        /// <summary>
-        /// زمان Revocation
-        /// اگر مقدار داشته باشد یعنی توکن باطل شده است
-        /// </summary>
         public DateTime? RevokedAtUtc { get; private set; }
-
-        /// <summary>
-        /// دلیل Revocation
-        /// مثال:
-        /// Logout
-        /// PasswordChanged
-        /// SecurityEvent
-        /// </summary>
         public string? RevocationReason { get; private set; }
-
-        /// <summary>
-        /// در صورت Token Rotation
-        /// شناسه توکن جدیدی که جایگزین شده
-        /// </summary>
         public Guid? ReplacedByTokenId { get; private set; }
-
-        /// <summary>
-        /// شناسه دستگاه
-        /// برای مدیریت session ها
-        /// </summary>
-        public string? DeviceId { get; private set; }
-
-        /// <summary>
-        /// نام دستگاه
-        /// مثال:
-        /// Chrome / Windows
-        /// iPhone
-        /// </summary>
-        public string? DeviceName { get; private set; }
-
-        /// <summary>
-        /// آدرس IP که توکن با آن ایجاد شده
-        /// </summary>
-        public string? IpAddress { get; private set; }
-
-        /// <summary>
-        /// UserAgent مرورگر
-        /// برای تشخیص device
-        /// </summary>
-        public string? UserAgent { get; private set; }
-    
         public string? ReplacedByTokenHash { get; private set; }
-
+        public string? DeviceId { get; private set; }
+        public string? DeviceName { get; private set; }
+        public string? IpAddress { get; private set; }
+        public string? UserAgent { get; private set; }
         public string? SessionId { get; private set; }
-
-        /// <summary>
-        /// مشخص می‌کند توکن منقضی شده یا نه
-        /// </summary>
-        public bool IsExpired =>
-            DateTime.UtcNow >= ExpiresAtUtc;
-
-        /// <summary>
-        /// مشخص می‌کند توکن Revoked شده است یا نه
-        /// </summary>
-        public bool IsRevoked => RevokedAtUtc.HasValue;
-
-        /// <summary>
-        /// مشخص می‌کند توکن هنوز معتبر است
-        /// </summary>
-        public bool IsActive => !IsExpired && !IsRevoked;
-
         public User User { get; private set; } = null!;
-        //public Role Role { get; private set; } = null!;
+        #endregion
+
         #region Ctor
 
-        private UserToken() { } // EF
+        private UserToken() { }
+
+        private UserToken(Guid id, UserId userId, UserTokenType tokenType, string tokenHash, DateTime createdAtUtc, DateTime expiresAtUtc,
+                            string? deviceId, string? deviceName, string? ipAddress, string? userAgent, string? sessionId) : base(id)
+                                {
+                                    UserId = userId ?? throw new ArgumentNullException(nameof(userId));
+                                    TokenType = tokenType; 
+                                    TokenHash = !string.IsNullOrWhiteSpace(tokenHash) ? tokenHash : throw new ArgumentException("Token hash is required.", nameof(tokenHash));
+                                    CreatedAtUtc = createdAtUtc;
+                                    ExpiresAtUtc = expiresAtUtc;
+                                    DeviceId = deviceId;
+                                    DeviceName = deviceName;
+                                    IpAddress = ipAddress;
+                                    UserAgent = userAgent;
+                                    SessionId = sessionId;
+                                }
 
         #endregion
 
-
-        /// <summary>
-        /// ایجاد یک RefreshToken جدید
-        /// </summary>
-        public static UserToken Create(UserId userId, string tokenType, string tokenHash, DateTime expiresAtUtc, string? deviceId, string? deviceName, string? ipAddress, string? userAgent, string? sessionId)
+        public static UserToken Create(UserId userId, UserTokenType tokenType, string tokenHash, DateTime nowUtc, DateTime expiresAtUtc, string? deviceId = null, string? deviceName = null,
+                                         string? ipAddress = null, string? userAgent = null, string? sessionId = null)
         {
-            return new UserToken
-            {
-                Id = Guid.NewGuid(),
-                UserId = userId,
-                TokenType = tokenType,
-                TokenHash = tokenHash,
-                CreatedAtUtc = DateTime.UtcNow,
-                ExpiresAtUtc = expiresAtUtc,
-                DeviceId = deviceId,
-                DeviceName = deviceName,
-                IpAddress = ipAddress,
-                UserAgent = userAgent,
-                SessionId= sessionId
+           // CheckRule(new TokenExpirationMustBeInFutureRule(expiresAtUtc, nowUtc));
 
-            };
+            return new UserToken(
+                id: Guid.NewGuid(),
+                userId: userId,
+                tokenType: tokenType,
+                tokenHash: tokenHash,
+                createdAtUtc: nowUtc,
+                expiresAtUtc: expiresAtUtc,
+                deviceId: deviceId,
+                deviceName: deviceName,
+                ipAddress: ipAddress,
+                userAgent: userAgent,
+                sessionId: sessionId);
         }
 
-        /// <summary>
-        /// باطل کردن توکن
-        /// </summary>
-        public void Revoke(string reason)
+        public bool IsExpired(DateTime nowUtc)
         {
-            if (IsRevoked)
+            return nowUtc >= ExpiresAtUtc;
+        }
+
+        public bool IsRevoked()
+        {
+            return RevokedAtUtc.HasValue;
+        }
+
+        public bool IsActive(DateTime nowUtc)
+        {
+            return !IsExpired(nowUtc) && !IsRevoked();
+        }
+
+        public void Revoke(string reason, DateTime nowUtc)
+        {
+            if (IsRevoked())
                 return;
 
-            RevokedAtUtc = DateTime.UtcNow;
+            CheckRule(new TokenRevocationReasonIsRequiredRule(reason));
+
+            RevokedAtUtc = nowUtc;
             RevocationReason = reason;
         }
 
-        /// <summary>
-        /// در زمان RefreshToken Rotation
-        /// توکن فعلی باطل شده و توکن جدید جایگزین می‌شود
-        /// </summary>
-        public void ReplaceBy(Guid newTokenId)
+        public void ReplaceBy(Guid replacementTokenId, string? replacementTokenHash, DateTime nowUtc)
         {
-            if (IsRevoked)
-                throw new InvalidOperationException("Token is already revoked.");
+            CheckRule(new TokenCannotBeReplacedWhenRevokedRule(IsRevoked()));
 
-            RevokedAtUtc = DateTime.UtcNow;
+            RevokedAtUtc = nowUtc;
             RevocationReason = "Replaced by new refresh token.";
-            ReplacedByTokenId = newTokenId;
+            ReplacedByTokenId = replacementTokenId;
+            ReplacedByTokenHash = replacementTokenHash;
         }
-
-        // این کاملتر است
-        public void ReplaceBy(Guid newTokenId, string? newTokenHash = null)
-        {
-            if (IsRevoked)
-                throw new InvalidOperationException("Token is already revoked.");
-
-            RevokedAtUtc = DateTime.UtcNow;
-            RevocationReason = "Replaced by new refresh token.";
-            ReplacedByTokenId = newTokenId;
-            ReplacedByTokenHash = newTokenHash;
-        }
-
-
 
     }
 }

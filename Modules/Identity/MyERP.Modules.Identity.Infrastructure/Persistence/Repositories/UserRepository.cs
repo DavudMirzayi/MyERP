@@ -6,7 +6,6 @@ using MyERP.Modules.Identity.Infrastructure.Persistence.DbContexts;
 
 namespace MyERP.Modules.Identity.Infrastructure.Persistence.Repositories
 {
-
     public sealed class EfUserRepository : IUserRepository
     {
         private readonly IdentityDbContext _dbContext;
@@ -52,7 +51,6 @@ namespace MyERP.Modules.Identity.Infrastructure.Persistence.Repositories
                 .FirstOrDefaultAsync(x => x.TenantId == tenantId && x.UserName == username, cancellationToken);
         }
 
-
         public async Task<User?> GetByEmailAsync(TenantId tenantId, Email email, CancellationToken cancellationToken = default)
         {
             return await _dbContext.Users
@@ -62,30 +60,46 @@ namespace MyERP.Modules.Identity.Infrastructure.Persistence.Repositories
                 .FirstOrDefaultAsync(x => x.TenantId == tenantId && x.Email == email, cancellationToken);
         }
 
-
-        public async Task<User?> GetByPhoneNumberAsync(TenantId tenantId, PhoneNumber phoneNumber, CancellationToken cancellationToken = default)
+        public async Task<User?> GetByMobileNumberAsync(TenantId tenantId, MobileNumber mobileNumber, CancellationToken cancellationToken = default)
         {
             return await _dbContext.Users
                 .Include(x => x.LoginMethods)
                 .Include(x => x.Roles)
                 .Include(x => x.MFADevices)
-                .FirstOrDefaultAsync(x => x.TenantId == tenantId && x.PhoneNumber == phoneNumber, cancellationToken);
+                .FirstOrDefaultAsync(x => x.TenantId == tenantId && x.MobileNumber == mobileNumber, cancellationToken);
         }
 
-        public async Task<bool> ExistsByUsernameAsync(TenantId tenantId, string username, CancellationToken cancellationToken = default)
+        public async Task<User?> GetByNationalCodeAsync(TenantId tenantId, string nationalCode, CancellationToken cancellationToken = default)
         {
-            return await _dbContext.Users.AnyAsync(x => x.TenantId == tenantId && x.UserName == username, cancellationToken);
+            return await _dbContext.Users
+                .Include(x => x.LoginMethods)
+                .Include(x => x.Roles)
+                .Include(x => x.MFADevices)
+                .FirstOrDefaultAsync(x => x.TenantId == tenantId && x.NationalCode == nationalCode, cancellationToken);
         }
+
+
+        public async Task<bool> ExistsByUserNameAsync(TenantId tenantId, UserName userName, CancellationToken cancellationToken = default)
+        {
+            return await _dbContext.Users.AnyAsync(x => x.TenantId == tenantId && x.UserName == userName, cancellationToken);
+        }
+
 
         public async Task<bool> ExistsByEmailAsync(TenantId tenantId, Email email, CancellationToken cancellationToken = default)
         {
             return await _dbContext.Users.AnyAsync(x => x.TenantId == tenantId && x.Email == email, cancellationToken);
         }
 
-        public async Task<bool> ExistsByPhoneNumberAsync(TenantId tenantId, PhoneNumber phoneNumber, CancellationToken cancellationToken = default)
+        public async Task<bool> ExistsByMobileNumberAsync(TenantId tenantId, MobileNumber mobileNumber, CancellationToken cancellationToken = default)
         {
-            return await _dbContext.Users.AnyAsync(x => x.TenantId == tenantId && x.PhoneNumber == phoneNumber, cancellationToken);
+            return await _dbContext.Users.AnyAsync(x => x.TenantId == tenantId && x.MobileNumber == mobileNumber, cancellationToken);
         }
+
+        public async Task<bool> ExistsByNationalCodeAsync(TenantId tenantId, string nationalCode, CancellationToken cancellationToken = default)
+        {
+            return await _dbContext.Users.AnyAsync(x => x.TenantId == tenantId && x.NationalCode == nationalCode, cancellationToken);
+        }
+
 
         public async Task AddAsync(User user, CancellationToken cancellationToken = default)
         {
@@ -109,15 +123,7 @@ namespace MyERP.Modules.Identity.Infrastructure.Persistence.Repositories
             return await _dbContext.Users.Where(x => x.TenantId == tenantId && userIds.Contains(x.Id)).ToListAsync(cancellationToken);
         }
 
-        public Task<bool> ExistsByPhoneAsync(TenantId tenantId, PhoneNumber phone, CancellationToken cancellationToken = default)
-        {
-            throw new NotImplementedException();
-        }
 
-        public Task<bool> ExistsByUserNameAsync(TenantId tenantId, UserName userName, CancellationToken cancellationToken = default)
-        {
-            throw new NotImplementedException();
-        }
     }
 
 }

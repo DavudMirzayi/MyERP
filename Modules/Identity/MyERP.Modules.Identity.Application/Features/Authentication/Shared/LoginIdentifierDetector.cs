@@ -43,10 +43,25 @@ namespace MyERP.Modules.Identity.Application.Features.Authentication.Shared
 
             if (PhoneRegex.IsMatch(normalizedIdentifier))
             {
-                return LoginIdentifierType.PhoneNumber;
+                return LoginIdentifierType.MobileNumber;
             }
 
             return LoginIdentifierType.UserName;
+        }
+
+        private static bool LooksLikePhone(string value)
+        {
+            var cleaned = value.Replace(" ", string.Empty, StringComparison.Ordinal)
+                .Replace("-", string.Empty, StringComparison.Ordinal)
+                .Replace("(", string.Empty, StringComparison.Ordinal)
+                .Replace(")", string.Empty, StringComparison.Ordinal);
+
+            if (cleaned.StartsWith("+", StringComparison.Ordinal))
+            {
+                cleaned = cleaned[1..];
+            }
+
+            return cleaned.All(char.IsDigit);
         }
     }
 

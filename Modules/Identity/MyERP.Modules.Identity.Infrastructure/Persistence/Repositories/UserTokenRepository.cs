@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using MyERP.Modules.Identity.Application.Features.Authentication.Tokens;
 using MyERP.Modules.Identity.Domain.Entities;
+using MyERP.Modules.Identity.Domain.Enums;
 using MyERP.Modules.Identity.Domain.Repositories;
 using MyERP.Modules.Identity.Domain.ValueObjects;
 using MyERP.Modules.Identity.Infrastructure.Persistence.DbContexts;
@@ -34,12 +35,12 @@ namespace MyERP.Modules.Identity.Infrastructure.Persistence.Repositories
 
         public Task<UserToken?> GetByTokenHashAsync(string tokenHash, string tokenType, CancellationToken cancellationToken = default)
         {
-            return _context.UserTokens.FirstOrDefaultAsync(x => x.TokenHash == tokenHash && x.TokenType == tokenType, cancellationToken);
+            return _context.UserTokens.FirstOrDefaultAsync(x => x.TokenHash == tokenHash && x.TokenType == UserTokenType.RefreshToken, cancellationToken);
         }
 
         public Task<UserToken?> GetActiveRefreshTokenBySessionAsync(UserId userId, string sessionId, CancellationToken cancellationToken = default)
         {
-            return _context.UserTokens.FirstOrDefaultAsync(x => x.UserId == userId && x.TokenType == "RefreshToken" &&
+            return _context.UserTokens.FirstOrDefaultAsync(x => x.UserId == userId && x.TokenType == UserTokenType.RefreshToken &&
                          x.SessionId == sessionId && x.RevokedAtUtc == null && x.ExpiresAtUtc > DateTime.UtcNow, cancellationToken);
         }
 
@@ -47,30 +48,30 @@ namespace MyERP.Modules.Identity.Infrastructure.Persistence.Repositories
         public async Task RevokeActiveRefreshTokensBySessionAsync(UserId userId, string sessionId, string reason, CancellationToken cancellationToken = default)
         {
             var tokens = await _context.UserTokens
-                .Where(x => x.UserId == userId && x.TokenType == "RefreshToken" && x.SessionId == sessionId &&
+                .Where(x => x.UserId == userId && x.TokenType == UserTokenType.RefreshToken && x.SessionId == sessionId &&
                     x.RevokedAtUtc == null && x.ExpiresAtUtc > DateTime.UtcNow).ToListAsync(cancellationToken);
 
             foreach (var token in tokens)
             {
-                token.Revoke(reason);
+                token.Revoke(reason, DateTime.UtcNow);
             }
         }
 
         public async Task RevokeAllActiveRefreshTokensAsync(UserId userId, string reason, CancellationToken cancellationToken = default)
         {
-            var tokens = await _context.UserTokens .Where(x => x.UserId == userId && x.TokenType == "RefreshToken" &&
+            var tokens = await _context.UserTokens .Where(x => x.UserId == userId && x.TokenType == UserTokenType.RefreshToken &&
                     x.RevokedAtUtc == null && x.ExpiresAtUtc > DateTime.UtcNow).ToListAsync(cancellationToken);
 
             foreach (var token in tokens)
             {
-                token.Revoke(reason);
+                token.Revoke(reason, DateTime.UtcNow);
             }
         }
 
 
         public async Task<List<UserToken>> GetActiveTokensByUserIdAsync(UserId userId, string tokenType, CancellationToken cancellationToken = default)
         {
-            return await _context.UserTokens.Where(t => t.UserId == userId && t.TokenType == tokenType && t.RevokedAtUtc == null &&
+            return await _context.UserTokens.Where(t => t.UserId == userId && t.TokenType == UserTokenType.RefreshToken && t.RevokedAtUtc == null &&
                             t.ExpiresAtUtc > DateTime.UtcNow).ToListAsync(cancellationToken);
         }
 
@@ -82,7 +83,7 @@ namespace MyERP.Modules.Identity.Infrastructure.Persistence.Repositories
 
             foreach (var token in tokens)
             {
-                token.Revoke(reason);
+                token.Revoke(reason, DateTime.UtcNow);
             }
         }
 
@@ -90,7 +91,7 @@ namespace MyERP.Modules.Identity.Infrastructure.Persistence.Repositories
         {
             var utcNow = DateTime.UtcNow;
 
-            return await _context.UserTokens.Where(x => x.UserId == userId && x.TokenType == IdentityTokenTypes.RefreshToken &&
+            return await _context.UserTokens.Where(x => x.UserId == userId && x.TokenType == UserTokenType.RefreshToken &&
                     x.RevokedAtUtc == null && x.ExpiresAtUtc > utcNow).ToListAsync(cancellationToken);
         }
 
