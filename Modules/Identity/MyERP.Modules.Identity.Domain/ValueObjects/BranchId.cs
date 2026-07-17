@@ -1,10 +1,10 @@
 ﻿using MyERP.BuildingBlocks.Domain.ValueObjects.Base;
 
+/// <summary>
+/// شناسه‌ی شعبه‌ی یک Tenant
+/// </summary>
 namespace MyERP.Modules.Identity.Domain.ValueObjects
 {
-    /// <summary>
-    /// شناسه‌ی شعبه‌ی یک Tenant
-    /// </summary>
     public sealed class BranchId : StronglyTypedId
     {
         private BranchId(Guid value) : base(value) { }

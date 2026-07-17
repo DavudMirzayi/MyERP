@@ -1,11 +1,11 @@
-﻿namespace MyERP.BuildingBlocks.Application.Abstractions.Clock
+﻿
+/// <summary>
+/// اینترفیس سرویس تاریخ و زمان.
+/// استفاده از این سرویس به‌جای DateTime.Now مستقیم، تست‌پذیری را افزایش می‌دهد.
+/// پیاده‌سازی از DNTPersianUtils برای تقویم شمسی استفاده می‌کند.
+/// </summary>
+namespace MyERP.BuildingBlocks.Application.Abstractions.Clock
 {
-
-    /// <summary>
-    /// اینترفیس سرویس تاریخ و زمان.
-    /// استفاده از این سرویس به‌جای DateTime.Now مستقیم، تست‌پذیری را افزایش می‌دهد.
-    /// پیاده‌سازی از DNTPersianUtils برای تقویم شمسی استفاده می‌کند.
-    /// </summary>
     public interface IDateTimeProvider
     {
         /// <summary>زمان جاری به UTC</summary>

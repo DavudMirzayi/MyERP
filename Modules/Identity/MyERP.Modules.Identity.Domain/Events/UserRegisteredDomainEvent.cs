@@ -17,7 +17,6 @@ namespace MyERP.Modules.Identity.Domain.Events
         TenantId TenantId,
         Email Email,
         string? UserName,
-        DateTime RegisteredAtUtc) : DomainEvent
-    {
-    }
+        DateTime RegisteredAtUtc) : DomainEvent{ }
+
 }

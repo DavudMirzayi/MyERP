@@ -5,7 +5,6 @@ using MyERP.Modules.Identity.Domain.ValueObjects;
 
 namespace MyERP.Modules.Identity.Infrastructure.Persistence.Configurations
 {
-
     public sealed class UserTokenConfiguration : IEntityTypeConfiguration<UserToken>
     {
         public void Configure(EntityTypeBuilder<UserToken> builder)

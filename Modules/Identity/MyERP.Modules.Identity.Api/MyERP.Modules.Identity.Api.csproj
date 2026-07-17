@@ -18,7 +18,6 @@
   <ItemGroup>
     <Folder Include="Authentication\" />
     <Folder Include="Features\Authentication\LogoutAllSessions\" />
-    <Folder Include="Features\Authentication\Register\" />
     <Folder Include="Features\Roles\" />
     <Folder Include="Features\Users\ActivateUser\" />
     <Folder Include="Features\Users\AssignRole\" />

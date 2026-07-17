@@ -3,9 +3,6 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using MyERP.Modules.Identity.Domain.Entities;
 
 namespace MyERP.Modules.Identity.Infrastructure.Persistence.Configurations
-{
-
-    namespace MyERP.Modules.Identity.Infrastructure.Persistence.Configurations
     {
         public sealed class UserLoginConfiguration : IEntityTypeConfiguration<UserLogin>
         {
@@ -39,6 +36,3 @@ namespace MyERP.Modules.Identity.Infrastructure.Persistence.Configurations
             }
         }
     }
-
-
-}

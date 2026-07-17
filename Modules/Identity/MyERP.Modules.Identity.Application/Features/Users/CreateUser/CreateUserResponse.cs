@@ -1,4 +1,4 @@
-﻿namespace MyERP.Modules.Identity.Application.Features.Authentication.RegisterUser
+﻿namespace MyERP.Modules.Identity.Application.Features.Users.CreateUser
 {
     public sealed record CreateUserResponse(Guid UserId, string Email, string? UserName, bool EmailConfirmed);
 }

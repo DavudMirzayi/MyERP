@@ -33,6 +33,11 @@ namespace MyERP.Modules.Identity.Application.Features.Authentication.RegisterUse
             RuleFor(x => x.FirstName).NotEmpty().MaximumLength(100);
             RuleFor(x => x.LastName).NotEmpty().MaximumLength(100);
 
+            RuleFor(x => x.FirstName)
+                .NotEmpty().WithErrorCode("Identity.FirstName.Required")
+                .MaximumLength(100).WithErrorCode("Identity.FirstName.TooLong");
+
+
             When(x => !string.IsNullOrEmpty(x.PhoneNumber), () =>
             {
                 RuleFor(x => x.PhoneNumber).Matches(@"^\+?[1-9]\d{1,14}$");

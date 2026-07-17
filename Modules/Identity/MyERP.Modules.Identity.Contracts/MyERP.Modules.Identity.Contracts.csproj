@@ -10,4 +10,21 @@
     <ProjectReference Include="..\..\..\BuildingBlocks\MyERP.BuildingBlocks.Application\MyERP.BuildingBlocks.Application.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Features\Authentication\Login\" />
+    <Folder Include="Features\Authentication\LogoutAllSessions\" />
+    <Folder Include="Features\Roles\" />
+    <Folder Include="Features\Users\ActivateUser\" />
+    <Folder Include="Features\Users\AssignRole\" />
+    <Folder Include="Features\Users\ChangePassword\" />
+    <Folder Include="Features\Users\DeleteUser\" />
+    <Folder Include="Features\Users\GetCurrentUser\" />
+    <Folder Include="Features\Users\GetMySessions\" />
+    <Folder Include="Features\Users\GetUserById\" />
+    <Folder Include="Features\Users\GetUsers\" />
+    <Folder Include="Features\Users\RemoveRole\" />
+    <Folder Include="Features\Users\SuspendUser\" />
+    <Folder Include="Features\Users\UpdateUser\" />
+  </ItemGroup>
+
 </Project>

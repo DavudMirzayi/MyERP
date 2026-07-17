@@ -1,5 +1,4 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using MyERP.Modules.Identity.Application.Features.Authentication.Tokens;
 using MyERP.Modules.Identity.Domain.Entities;
 using MyERP.Modules.Identity.Domain.Enums;
 using MyERP.Modules.Identity.Domain.Repositories;
@@ -59,7 +58,7 @@ namespace MyERP.Modules.Identity.Infrastructure.Persistence.Repositories
 
         public async Task RevokeAllActiveRefreshTokensAsync(UserId userId, string reason, CancellationToken cancellationToken = default)
         {
-            var tokens = await _context.UserTokens .Where(x => x.UserId == userId && x.TokenType == UserTokenType.RefreshToken &&
+            var tokens = await _context.UserTokens.Where(x => x.UserId == userId && x.TokenType == UserTokenType.RefreshToken &&
                     x.RevokedAtUtc == null && x.ExpiresAtUtc > DateTime.UtcNow).ToListAsync(cancellationToken);
 
             foreach (var token in tokens)
@@ -111,7 +110,7 @@ namespace MyERP.Modules.Identity.Infrastructure.Persistence.Repositories
         {
             var utcNow = DateTime.UtcNow;
 
-            return await _context.UserTokens.FirstOrDefaultAsync(x => x.TokenHash == tokenHash &&  x.RevokedAtUtc == null && x.ExpiresAtUtc > utcNow, cancellationToken);
+            return await _context.UserTokens.FirstOrDefaultAsync(x => x.TokenHash == tokenHash && x.RevokedAtUtc == null && x.ExpiresAtUtc > utcNow, cancellationToken);
         }
 
         public async Task<IReadOnlyList<UserToken>> GetActiveBySessionIdAsync(string sessionId, CancellationToken cancellationToken)

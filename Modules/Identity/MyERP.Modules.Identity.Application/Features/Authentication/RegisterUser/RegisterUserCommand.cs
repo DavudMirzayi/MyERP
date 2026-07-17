@@ -10,7 +10,7 @@ namespace MyERP.Modules.Identity.Application.Features.Authentication.RegisterUse
         string? NationalCode,
         string? UserName,
         string Password,
-        string ConfirmPassword) : ICommand<CreateUserResponse>;
+        string ConfirmPassword) : ICommand<RegisterUserResponse>;
 }
 //public sealed record RegisterUserCommand(
 //    string FirstName,

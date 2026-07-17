@@ -6,5 +6,4 @@ namespace MyERP.BuildingBlocks.Domain.Primitives
         IReadOnlyList<IDomainEvent> GetDomainEvents();
         void ClearDomainEvents();
     }
-
 }

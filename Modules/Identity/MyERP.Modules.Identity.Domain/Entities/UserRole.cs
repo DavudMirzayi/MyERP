@@ -3,9 +3,6 @@ using MyERP.Modules.Identity.Domain.ValueObjects;
 
 namespace MyERP.Modules.Identity.Domain.Entities
 {
-    /// <summary>
-    /// نگاشت کاربر به نقش. یک موجودیت داخلی تحت Aggregate User.
-    /// </summary>
     public sealed class UserRole : Entity<Guid>
     {
         public UserId UserId { get; private set; }

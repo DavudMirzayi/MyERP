@@ -1,9 +1,8 @@
-﻿using MediatR;
+﻿using FluentValidation;
+using MediatR;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using MyERP.BuildingBlocks.Application.Behaviors;
 using MyERP.Modules.Identity.Application.Features.Authentication.Options;
-using FluentValidation;
 
 namespace MyERP.Modules.Identity.Application.DependencyInjections
 {

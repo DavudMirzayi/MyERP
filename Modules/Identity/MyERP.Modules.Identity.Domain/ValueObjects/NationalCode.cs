@@ -2,15 +2,15 @@
 using MyERP.BuildingBlocks.Domain.Primitives;
 using MyERP.Modules.Identity.Domain.Errors;
 
+/// <summary>
+/// Value Object برای کد ملی ایرانی.
+/// قوانین:
+///   - دقیقاً ۱۰ رقم
+///   - همه ارقام یکسان نباشند (مثل ۰۰۰۰)
+///   - رقم کنترل (checksum) معتبر باشد
+/// </summary>
 namespace MyERP.Modules.Identity.Domain.ValueObjects
 {
-    /// <summary>
-    /// Value Object برای کد ملی ایرانی.
-    /// قوانین:
-    ///   - دقیقاً ۱۰ رقم
-    ///   - همه ارقام یکسان نباشند (مثل ۰۰۰۰)
-    ///   - رقم کنترل (checksum) معتبر باشد
-    /// </summary>
     public sealed class NationalCode : ValueObject
     {
         public string Value { get; }

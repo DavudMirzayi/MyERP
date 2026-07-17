@@ -6,6 +6,7 @@ namespace MyERP.Modules.Identity.Domain.Entities
 {
     public sealed class UserLoginMethod : Entity<Guid>
     {
+        #region Properies
         public Guid Id { get; private set; }
         public UserId UserId { get; private set; }
         public AuthenticationMethodType Type { get; private set; }
@@ -16,6 +17,7 @@ namespace MyERP.Modules.Identity.Domain.Entities
         //public string Provider { get; private set; } = string.Empty;
         //public string Identifier { get; private set; } = string.Empty;
         //public string SecretHash { get; private set; } = string.Empty;
+        #endregion
 
         #region Ctor
         internal UserLoginMethod(UserId userId, AuthenticationMethodType type, string? providerIdentifier, string? passwordHash, bool isPrimary)

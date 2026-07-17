@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace MyERP.BuildingBlocks.Application.Abstractions.Normalization
+﻿namespace MyERP.BuildingBlocks.Application.Abstractions.Normalization
 {
     public interface IMobileNumberNormalizer
     {
