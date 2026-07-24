@@ -4,15 +4,14 @@ using MyERP.BuildingBlocks.Application.Abstractions.UnitOfWork;
 using MyERP.BuildingBlocks.Application.Results;
 using MyERP.Modules.Identity.Application.Abstractions.Security;
 using MyERP.Modules.Identity.Application.Errors;
-using MyERP.Modules.Identity.Application.Features.Authentication.RegisterUser;
 using MyERP.Modules.Identity.Domain.Entities;
 using MyERP.Modules.Identity.Domain.Enums;
 using MyERP.Modules.Identity.Domain.Repositories;
 using MyERP.Modules.Identity.Domain.ValueObjects;
 
-namespace MyERP.Modules.Identity.Application.Features.Users.CreateUser
+namespace MyERP.Modules.Identity.Application.Features.Users.CreateUserByAdmin
 {
-    internal sealed class CreateUserCommandHandler : ICommandHandler<CreateUserCommand, CreateUserResponse>
+    internal sealed class CreateUserByAdminCommandHandler : ICommandHandler<CreateUserByAdminCommand, CreateUserByAdminResponse>
     {
         private readonly IUserRepository _userRepository;
         private readonly IRoleRepository _roleRepository;
@@ -20,7 +19,7 @@ namespace MyERP.Modules.Identity.Application.Features.Users.CreateUser
         private readonly ITenantProvider _tenantProvider;
         private readonly IUnitOfWork _unitOfWork;
 
-        public CreateUserCommandHandler(IUserRepository userRepository, IRoleRepository roleRepository, IPasswordHasher passwordHasher, ITenantProvider tenantProvider, IUnitOfWork unitOfWork)
+        public CreateUserByAdminCommandHandler(IUserRepository userRepository, IRoleRepository roleRepository, IPasswordHasher passwordHasher, ITenantProvider tenantProvider, IUnitOfWork unitOfWork)
         {
             _userRepository = userRepository;
             _roleRepository = roleRepository;
@@ -29,33 +28,33 @@ namespace MyERP.Modules.Identity.Application.Features.Users.CreateUser
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<Result<CreateUserResponse>> Handle(CreateUserCommand request, CancellationToken cancellationToken)
+        public async Task<Result<CreateUserByAdminResponse>> Handle(CreateUserByAdminCommand request, CancellationToken cancellationToken)
         {
             var tenantGuid = _tenantProvider.GetCurrentTenantId();
             var tenantId = TenantId.Create(tenantGuid);
 
             var emailResult = Email.Create(request.Email);
             if (emailResult.IsFailure)
-                return Result.Failure<CreateUserResponse>(emailResult.Error);
+                return Result.Failure<CreateUserByAdminResponse>(emailResult.Error);
 
 
             var fullNameResult = FullName.Create(request.FirstName, request.LastName);
             if (fullNameResult.IsFailure)
-                return Result.Failure<CreateUserResponse>(fullNameResult.Error);
+                return Result.Failure<CreateUserByAdminResponse>(fullNameResult.Error);
 
 
             var userNameResult = UserName.Create(request.UserName);
             if (userNameResult.IsFailure)
-                return Result.Failure<CreateUserResponse>(userNameResult.Error);
+                return Result.Failure<CreateUserByAdminResponse>(userNameResult.Error);
 
             var mobileResult = MobileNumber.Create(request.MobileNumber);
             if (mobileResult.IsFailure)
-                return Result.Failure<CreateUserResponse>(mobileResult.Error);
+                return Result.Failure<CreateUserByAdminResponse>(mobileResult.Error);
 
 
             var nationalCodeResult = NationalCode.Create(request.NationalCode);
             if (nationalCodeResult.IsFailure)
-                return Result.Failure<CreateUserResponse>(nationalCodeResult.Error);
+                return Result.Failure<CreateUserByAdminResponse>(nationalCodeResult.Error);
 
             var email = emailResult.Value;
             var fullName = fullNameResult.Value;
@@ -64,15 +63,15 @@ namespace MyERP.Modules.Identity.Application.Features.Users.CreateUser
             var nationalCode = nationalCodeResult.Value;
 
             if (await _userRepository.ExistsByEmailAsync(tenantId, email, cancellationToken))
-                return Result.Failure<CreateUserResponse>(IdentityErrors.User.EmailAlreadyExists(email.Value));
+                return Result.Failure<CreateUserByAdminResponse>(IdentityErrors.User.EmailAlreadyExists(email.Value));
 
             if (mobileNumber is not null &&
                 await _userRepository.ExistsByMobileNumberAsync(tenantId, mobileNumber, cancellationToken))
-                return Result.Failure<CreateUserResponse>(IdentityErrors.User.MobileNumberAlreadyExists(mobileNumber.Value));
+                return Result.Failure<CreateUserByAdminResponse>(IdentityErrors.User.MobileNumberAlreadyExists(mobileNumber.Value));
 
             if (userName is not null &&
                 await _userRepository.ExistsByUserNameAsync(tenantId, userName, cancellationToken))
-                return Result.Failure<CreateUserResponse>(IdentityErrors.User.UserNameAlreadyExists(userName.Value));
+                return Result.Failure<CreateUserByAdminResponse>(IdentityErrors.User.UserNameAlreadyExists(userName.Value));
 
 
             var user = User.CreateByAdmin(tenantId: tenantId, email: email, fullName: fullName, userName: userName, mobileNumber: mobileNumber, nationalCode: nationalCode);
@@ -84,7 +83,7 @@ namespace MyERP.Modules.Identity.Application.Features.Users.CreateUser
             {
                 var role = await _roleRepository.GetByNameAsync(roleName, cancellationToken);
                 if (role is null)
-                    return Result.Failure<CreateUserResponse>(IdentityErrors.Role.NotFound(role.Id));
+                    return Result.Failure<CreateUserByAdminResponse>(IdentityErrors.Role.NotFound(role.Id));
 
                 user.AssignRole(role.Id);
             }
@@ -92,7 +91,7 @@ namespace MyERP.Modules.Identity.Application.Features.Users.CreateUser
             await _userRepository.AddAsync(user, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-            return Result.Success(new CreateUserResponse(UserId: user.Id.Value, Email: user.Email.Value, UserName: user.UserName?.Value, EmailConfirmed: user.EmailConfirmed));
+            return Result.Success(new CreateUserByAdminResponse(UserId: user.Id.Value, Email: user.Email.Value, UserName: user.UserName?.Value, EmailConfirmed: user.EmailConfirmed));
         }
 
     }

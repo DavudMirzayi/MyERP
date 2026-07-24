@@ -19,36 +19,24 @@ namespace MyERP.Modules.Identity.Infrastructure.Services
             _eventBus = eventBus;
         }
 
-        public async Task<bool> IsUserActiveAsync(Guid userId, CancellationToken ct = default)
-        {
-            return await _dbContext.Users.AsNoTracking().AnyAsync(u => u.Id == UserId.Create(userId) && u.Status == UserStatus.Active, ct);
-        }
-
-        public async Task RevokeAllUserSessionsAsync(Guid userId, CancellationToken ct = default)
-        {
-            var domainUserId = UserId.Create(userId);
-
-            var sessions = await _dbContext.UserSessions.Where(s => s.UserId == domainUserId).ToListAsync(ct);
-
-            if (sessions.Count > 0)
-            {
-                _dbContext.UserSessions.RemoveRange(sessions);
-                await _dbContext.SaveChangesAsync(ct);
-            }
-
-            await _eventBus.PublishAsync(new UserLoggedOutFromAllDevicesIntegrationEvent(userId, DateTime.UtcNow), ct);
-        }
-
         public async Task RevokeAllUserSessionsAsync(UserId userId, CancellationToken cancellationToken = default)
         {
+            // ۱. یافتن نشست‌ها و توکن‌ها
             var sessions = await _dbContext.UserSessions.Where(x => x.UserId == userId).ToListAsync(cancellationToken);
 
             var refreshTokens = await _dbContext.UserTokens.Where(x => x.UserId == userId && x.TokenType == UserTokenType.RefreshToken).ToListAsync(cancellationToken);
 
-            _dbContext.UserSessions.RemoveRange(sessions);
-            _dbContext.UserTokens.RemoveRange(refreshTokens);
+            // ۲. حذف از دیتابیس
+            if (sessions.Count > 0)
+                _dbContext.UserSessions.RemoveRange(sessions);
+
+            if (refreshTokens.Count > 0)
+                _dbContext.UserTokens.RemoveRange(refreshTokens);
 
             await _dbContext.SaveChangesAsync(cancellationToken);
+
+            // ۳. انتشار رویداد یکپارچگی برای اطلاع‌رسانی به سایر بخش‌ها (مثلاً Gateway یا ماژول‌های دیگر)
+            await _eventBus.PublishAsync(new UserLoggedOutFromAllDevicesIntegrationEvent(userId.Value, DateTime.UtcNow), cancellationToken);
         }
     }
 

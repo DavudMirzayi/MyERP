@@ -33,7 +33,7 @@ namespace MyERP.Modules.Identity.Application.Features.Users.AssignRole
             if (role == null)
                 return Result.Failure(IdentityErrors.Role.NotFoundByName(request.RoleName));
 
-            user.AddRole(role.Id);
+            user.AssignRole(role.Id);
 
             await _userRepository.UpdateAsync(user, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);

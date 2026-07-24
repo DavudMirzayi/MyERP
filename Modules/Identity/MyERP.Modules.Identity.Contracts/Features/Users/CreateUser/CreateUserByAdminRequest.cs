@@ -1,6 +1,6 @@
 ﻿namespace MyERP.Modules.Identity.Contracts.Features.Users.CreateUser
 {
-    public sealed record CreateUserRequest(
+    public sealed record CreateUserByAdminRequest(
     string FirstName,
     string LastName,
     string? NationalCode,

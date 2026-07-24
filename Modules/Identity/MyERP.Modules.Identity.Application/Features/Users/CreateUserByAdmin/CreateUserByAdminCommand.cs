@@ -1,9 +1,9 @@
 ﻿using MyERP.BuildingBlocks.Application.Abstractions.Messaging;
 
 
-namespace MyERP.Modules.Identity.Application.Features.Users.CreateUser
+namespace MyERP.Modules.Identity.Application.Features.Users.CreateUserByAdmin
 {
-    public sealed record CreateUserCommand(
+    public sealed record CreateUserByAdminCommand(
             Guid UserId,
             string FirstName,
             string LastName,
@@ -14,5 +14,5 @@ namespace MyERP.Modules.Identity.Application.Features.Users.CreateUser
             string Status,
             string Password,
             string ConfirmPassword,
-            IReadOnlyCollection<string> Roles) : ICommand<CreateUserResponse>;
+            IReadOnlyCollection<string> Roles) : ICommand<CreateUserByAdminResponse>;
 }

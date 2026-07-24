@@ -6,11 +6,11 @@ using MyERP.Modules.Identity.Infrastructure.Persistence.DbContexts;
 
 namespace MyERP.Modules.Identity.Infrastructure.Persistence.Repositories
 {
-    public sealed class EfUserRepository : IUserRepository
+    public sealed class UserRepository : IUserRepository
     {
         private readonly IdentityDbContext _dbContext;
 
-        public EfUserRepository(IdentityDbContext dbContext)
+        public UserRepository(IdentityDbContext dbContext)
         {
             _dbContext = dbContext;
         }
@@ -18,7 +18,7 @@ namespace MyERP.Modules.Identity.Infrastructure.Persistence.Repositories
         public async Task<IReadOnlyCollection<User>> GetAllAsync(CancellationToken cancellationToken = default)
         {
             return await _dbContext.Users.Include(u => u.Roles).ToListAsync(cancellationToken);
-
+            
             // اگر نیاز به نمایش نقش‌ها در لیست نباشد
            // return await _dbContext.Users.ToListAsync(cancellationToken);
 

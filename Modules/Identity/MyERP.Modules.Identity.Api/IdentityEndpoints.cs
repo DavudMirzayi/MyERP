@@ -16,7 +16,7 @@ using MyERP.Modules.Identity.Application.Features.Authentication.RevokeToken;
 using MyERP.Modules.Identity.Application.Features.Users.ActivateUser;
 using MyERP.Modules.Identity.Application.Features.Users.AssignRole;
 using MyERP.Modules.Identity.Application.Features.Users.ChangePassword;
-using MyERP.Modules.Identity.Application.Features.Users.CreateUser;
+using MyERP.Modules.Identity.Application.Features.Users.CreateUserByAdmin;
 using MyERP.Modules.Identity.Application.Features.Users.DeleteUser;
 using MyERP.Modules.Identity.Application.Features.Users.GetCurrentUser;
 using MyERP.Modules.Identity.Application.Features.Users.GetMySessions;
@@ -24,6 +24,7 @@ using MyERP.Modules.Identity.Application.Features.Users.GetUsers;
 using MyERP.Modules.Identity.Application.Features.Users.RemoveRole;
 using MyERP.Modules.Identity.Application.Features.Users.SuspendUser;
 using MyERP.Modules.Identity.Application.Features.Users.UpdateUser;
+using MyERP.Modules.Identity.Contracts.Features.Users.CreateUser;
 
 namespace MyERP.Modules.Identity.Api
 {
@@ -140,14 +141,35 @@ namespace MyERP.Modules.Identity.Api
                     .ProducesProblem(StatusCodes.Status400BadRequest)
                     .ProducesProblem(StatusCodes.Status409Conflict);
 
-            group.MapPost("/users", CreateUserAsync)
-                    .RequireAuthorization("Identity.Users.Create")
-                    .WithName("CreateUser")
-                    .WithSummary("Creates a new user by administrator")
-                    .Produces<CreateUserResponse>(StatusCodes.Status200OK)
-                    .ProducesProblem(StatusCodes.Status400BadRequest)
-                    .ProducesProblem(StatusCodes.Status403Forbidden)
-                    .ProducesProblem(StatusCodes.Status409Conflict);
+            //group.MapPost("/users", CreateUserAsync)
+            //        .RequireAuthorization("Identity.Users.Create")
+            //        .WithName("CreateUser")
+            //        .WithSummary("Creates a new user by administrator")
+            //        .Produces<CreateUserByAdminResponse>(StatusCodes.Status200OK)
+            //        .ProducesProblem(StatusCodes.Status400BadRequest)
+            //        .ProducesProblem(StatusCodes.Status403Forbidden)
+            //        .ProducesProblem(StatusCodes.Status409Conflict);
+
+            group.MapPost("/users", async (CreateUserByAdminRequest req, ISender sender, CancellationToken ct) =>
+            {
+                var command = new CreateUserByAdminCommand(
+                    Guid.Empty,
+                    req.FirstName,
+                    req.LastName,
+                    req.NationalCode,
+                    req.Email,
+                    req.MobileNumber,
+                    req.UserName,
+                    "Active",
+                    req.Password,
+                    req.ConfirmPassword,
+                    req.Roles);
+
+                var result = await sender.Send(command, ct);
+
+                return result.Match(x => Results.Ok(new CreateUserByAdminResponse(x.UserId, x.Email, x.UserName, x.EmailConfirmed)), error => error.ToHttpResult());
+            }).RequireAuthorization("Identity.Users.Create");
+
 
             return app;
         }
@@ -158,7 +180,7 @@ namespace MyERP.Modules.Identity.Api
             return result.Match(Results.Ok, error => error.ToHttpResult());
         }
 
-        private static async Task<IResult> CreateUserAsync(CreateUserCommand command, ISender sender, CancellationToken cancellationToken)
+        private static async Task<IResult> CreateUserAsync(CreateUserByAdminCommand command, ISender sender, CancellationToken cancellationToken)
         {
             var result = await sender.Send(command, cancellationToken);
             return result.Match(Results.Ok, error => error.ToHttpResult());

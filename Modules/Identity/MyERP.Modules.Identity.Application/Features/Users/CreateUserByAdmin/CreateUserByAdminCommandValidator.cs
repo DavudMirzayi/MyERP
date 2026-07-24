@@ -1,10 +1,10 @@
 ﻿using FluentValidation;
 
-namespace MyERP.Modules.Identity.Application.Features.Users.CreateUser
+namespace MyERP.Modules.Identity.Application.Features.Users.CreateUserByAdmin
 {
-    internal sealed class CreateUserCommandValidator : AbstractValidator<CreateUserCommand>
+    internal sealed class CreateUserByAdminCommandValidator : AbstractValidator<CreateUserByAdminCommand>
     {
-        public CreateUserCommandValidator()
+        public CreateUserByAdminCommandValidator()
         {
             RuleFor(x => x.FirstName)
                 .NotEmpty()

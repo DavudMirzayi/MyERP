@@ -1,6 +1,7 @@
 ﻿using MyERP.Modules.Identity.Domain.Entities;
 using MyERP.Modules.Identity.Domain.ValueObjects;
 
+// این interface مناسب command side است، چون aggregate برمی‌گرداند
 namespace MyERP.Modules.Identity.Domain.Repositories
 {
     public interface IUserRepository

@@ -47,7 +47,8 @@ namespace MyERP.Modules.Identity.Domain.ValueObjects
             }
 
             public override string ToString() => Full;
-        }
+
+    }
 
 }
 ///// <summary>
