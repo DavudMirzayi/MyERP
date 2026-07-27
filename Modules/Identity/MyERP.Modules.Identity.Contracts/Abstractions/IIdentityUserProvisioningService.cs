@@ -1,6 +1,6 @@
 ﻿using MyERP.BuildingBlocks.Application.Results;
 using MyERP.Modules.Identity.Contracts.Features.Authentication.RegisterUser;
-using MyERP.Modules.Identity.Contracts.Features.Users.CreateUser;
+using MyERP.Modules.Identity.Contracts.Features.Users.CreateUserByAdmin;
 
 namespace MyERP.Modules.Identity.Contracts.Abstractions
 {

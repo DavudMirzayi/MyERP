@@ -1,8 +1,7 @@
 ﻿using MyERP.BuildingBlocks.Application.Abstractions.Messaging;
-
-// استفاده از IQuery برای استانداردسازی خروجی با Result
+using MyERP.Modules.Identity.Contracts.Features.DTOs;
 
 namespace MyERP.Modules.Identity.Application.Features.Users.GetUserById
 {
-    public sealed record GetUserByIdQuery(Guid UserId) : IQuery<GetUserByIdQueryResponse>;
+    public sealed record GetUserByIdQuery(Guid UserId) : IQuery<UserDetailsDto>;
 }

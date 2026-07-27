@@ -1,6 +1,6 @@
-﻿namespace MyERP.Modules.Identity.Application.Features.Users.GetUserById
+﻿namespace MyERP.Modules.Identity.Contracts.Features.Users.GetUsers
 {
-    public sealed record GetUserByIdQueryResponse(
+    public sealed record GetUserByIdResponse(
         Guid UserId,
         Guid TenantId,
         string FirstName,

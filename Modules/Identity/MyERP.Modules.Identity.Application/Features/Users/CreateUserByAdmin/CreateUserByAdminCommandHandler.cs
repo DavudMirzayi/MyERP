@@ -73,8 +73,7 @@ namespace MyERP.Modules.Identity.Application.Features.Users.CreateUserByAdmin
                 await _userRepository.ExistsByUserNameAsync(tenantId, userName, cancellationToken))
                 return Result.Failure<CreateUserByAdminResponse>(IdentityErrors.User.UserNameAlreadyExists(userName.Value));
 
-
-            var user = User.CreateByAdmin(tenantId: tenantId, email: email, fullName: fullName, userName: userName, mobileNumber: mobileNumber, nationalCode: nationalCode);
+            var user = User.CreateUserByAdmin(tenantId: tenantId, email: email, fullName: fullName, userName: userName, mobileNumber: mobileNumber, nationalCode: nationalCode);
 
             var hashedPassword = _passwordHasher.HashPassword(request.Password);
             user.AddLoginMethod(AuthenticationMethodType.Password, hashedPassword, isPrimary: true);
@@ -83,7 +82,7 @@ namespace MyERP.Modules.Identity.Application.Features.Users.CreateUserByAdmin
             {
                 var role = await _roleRepository.GetByNameAsync(roleName, cancellationToken);
                 if (role is null)
-                    return Result.Failure<CreateUserByAdminResponse>(IdentityErrors.Role.NotFound(role.Id));
+                    return Result.Failure<CreateUserByAdminResponse>(IdentityErrors.Role.NotFoundByName(roleName));
 
                 user.AssignRole(role.Id);
             }
@@ -95,6 +94,4 @@ namespace MyERP.Modules.Identity.Application.Features.Users.CreateUserByAdmin
         }
 
     }
-
-
 }

@@ -21,7 +21,7 @@
     <Folder Include="Features\Roles\" />
     <Folder Include="Features\Users\ActivateUser\" />
     <Folder Include="Features\Users\AssignRole\" />
-    <Folder Include="Features\Users\CreateUser\" />
+    <Folder Include="Features\Users\CreateUserByAdmin\" />
     <Folder Include="Features\Users\DeleteUser\" />
     <Folder Include="Features\Users\GetCurrentUser\" />
     <Folder Include="Features\Users\GetMySessions\" />

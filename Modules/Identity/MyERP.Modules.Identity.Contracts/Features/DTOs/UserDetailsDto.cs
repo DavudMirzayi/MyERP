@@ -6,13 +6,12 @@
     string FirstName,
     string LastName,
     string FullName,
-    string Email,
+    string? Email,
     string? PhoneNumber,
     string? NationalCode,
     string? UserName,
     string Status,
     bool EmailConfirmed,
     bool PhoneConfirmed,
-    IReadOnlyCollection<string> Roles);
-
+    List<UserRoleDto> UserRoles);
 }

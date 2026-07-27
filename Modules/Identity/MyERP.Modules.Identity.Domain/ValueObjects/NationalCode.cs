@@ -60,9 +60,7 @@ namespace MyERP.Modules.Identity.Domain.ValueObjects
             var remainder = sum % 11;
             var checkDigit = digits[9] - '0';
 
-            return remainder < 2
-                ? checkDigit == remainder
-                : checkDigit == 11 - remainder;
+            return remainder < 2 ? checkDigit == remainder : checkDigit == 11 - remainder;
         }
 
         protected override IEnumerable<object> GetEqualityComponents()

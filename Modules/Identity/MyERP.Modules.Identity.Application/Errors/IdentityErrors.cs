@@ -37,8 +37,15 @@ namespace MyERP.Modules.Identity.Application.Errors
             public static AppError NotFoundByEmail(string email) =>
                 AppError.NotFound(code: "Identity.User.NotFoundByEmail", defaultMessage: "User was not found.", parameters: ErrorParameters.Create(("Email", email)));
 
+            public static AppError NotFoundByMobileNumber(string mobileNumber) =>
+                AppError.NotFound(code: "Identity.User.NotFoundByMobileNumber", defaultMessage: "User was not found.", parameters: ErrorParameters.Create(("MobileNumber", mobileNumber)));
+
             public static AppError NotFoundByUserName(string userName) =>
                  AppError.NotFound(code: "Identity.User.NotFoundByUserName", defaultMessage: "User was not found.", parameters: ErrorParameters.Create(("UserName", userName)));
+
+            public static AppError NotFoundByNationalCode(string nationalCode) =>
+                AppError.NotFound(code: "Identity.User.NotFoundByNationalCode", defaultMessage: "User was not found.", parameters: ErrorParameters.Create(("NationalCode", nationalCode)));
+
 
             public static AppError EmailAlreadyExists(string email) =>
                 AppError.Conflict(code: "Identity.User.EmailAlreadyExists", defaultMessage: "Email address is already used.", parameters: ErrorParameters.Create(("Email", email)));

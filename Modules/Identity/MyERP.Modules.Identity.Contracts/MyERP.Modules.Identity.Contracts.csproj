@@ -8,7 +8,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\BuildingBlocks\MyERP.BuildingBlocks.Application\MyERP.BuildingBlocks.Application.csproj" />
-    <ProjectReference Include="..\MyERP.Modules.Identity.Application\MyERP.Modules.Identity.Application.csproj" />
+    <ProjectReference Include="..\MyERP.Modules.Identity.Domain\MyERP.Modules.Identity.Domain.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -21,7 +21,6 @@
     <Folder Include="Features\Users\DeleteUser\" />
     <Folder Include="Features\Users\GetCurrentUser\" />
     <Folder Include="Features\Users\GetMySessions\" />
-    <Folder Include="Features\Users\GetUsers\" />
     <Folder Include="Features\Users\RemoveRole\" />
     <Folder Include="Features\Users\SuspendUser\" />
     <Folder Include="Features\Users\UpdateUser\" />

@@ -8,6 +8,10 @@ namespace MyERP.Modules.Identity.Domain.Entities
         public UserId UserId { get; private set; }
         public RoleId RoleId { get; private set; }
 
+
+        public User User { get; private set; } = default!;
+        public Role Role { get; private set; } = default!;
+        
         #region Ctor
 
         private UserRole() { }
@@ -20,5 +24,4 @@ namespace MyERP.Modules.Identity.Domain.Entities
 
         #endregion
     }
-
 }

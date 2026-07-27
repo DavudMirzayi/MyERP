@@ -19,6 +19,7 @@ namespace MyERP.Modules.Identity.Application.Features.Authentication.RegisterUse
         private readonly ITenantProvider _tenantProvider;
         private readonly IUnitOfWork _unitOfWork;
 
+        #region ctor
         public RegisterUserCommandHandler(IUserRepository userRepository, IPasswordHasher passwordHasher, ITenantProvider tenantProvider, IUnitOfWork unitOfWork)
         {
             _userRepository = userRepository;
@@ -26,27 +27,27 @@ namespace MyERP.Modules.Identity.Application.Features.Authentication.RegisterUse
             _tenantProvider = tenantProvider;
             _unitOfWork = unitOfWork;
         }
+        #endregion
 
         public async Task<Result<RegisterUserResponse>> Handle(RegisterUserCommand request, CancellationToken cancellationToken)
         {
-            // ── Step 1: TenantId ────────────────────────────────
-            // TenantId از context فعلی درخواست گرفته می‌شود، نه از request body
+            // ── Step 1: TenantId 
             var tenantGuid = _tenantProvider.GetCurrentTenantId();
             var tenantId = TenantId.Create(tenantGuid);
 
-            // ── Step 2: Email────────────────────────────────
+            // ── Step 2: Email
             var emailResult = Email.Create(request.Email);
             if (emailResult.IsFailure)
                 return Result.Failure<RegisterUserResponse>(emailResult.Error);
             var email = emailResult.Value;
 
-            // ── Step 3: FullName ────────────────────────────────
+            // ── Step 3: FullName
             var fullNameResult = FullName.Create(request.FirstName, request.LastName);
             if (fullNameResult.IsFailure)
                 return Result.Failure<RegisterUserResponse>(fullNameResult.Error);
             var fullName = fullNameResult.Value;
 
-            // ── Step 4: UserName (اختیاری) ────────────────────────
+            // ── Step 4: UserName (اختیاری) 
             UserName? userName = null;
             if (!string.IsNullOrWhiteSpace(request.UserName))
             {
@@ -56,7 +57,7 @@ namespace MyERP.Modules.Identity.Application.Features.Authentication.RegisterUse
                 userName = userNameResult.Value;
             }
 
-            // ── Step 5: PhoneNumber (اختیاری) ────────────────────────────────
+            // ── Step 5: PhoneNumber (اختیاری)
             MobileNumber? mobileNumber = null;
             if (!string.IsNullOrWhiteSpace(request.PhoneNumber))
             {
@@ -68,7 +69,7 @@ namespace MyERP.Modules.Identity.Application.Features.Authentication.RegisterUse
                 mobileNumber = phoneResult.Value;
             }
 
-            // ── Step 6: NationalCode (اختیاری) ────────────────────────
+            // ── Step 6: NationalCode (اختیاری)
             NationalCode? nationalCode = null;
             if (!string.IsNullOrWhiteSpace(request.NationalCode))
             {
@@ -80,7 +81,7 @@ namespace MyERP.Modules.Identity.Application.Features.Authentication.RegisterUse
                 nationalCode = nationalCodeResult.Value;
             }
 
-            // ── Step 7: بررسی تکراری بودن (business rules) ────────────────
+            // ── Step 7: بررسی تکراری بودن (business rules)
             if (await _userRepository.ExistsByEmailAsync(tenantId, email, cancellationToken))
                 return Result.Failure<RegisterUserResponse>(IdentityErrors.User.EmailAlreadyExists(email.Value));
 
@@ -90,18 +91,18 @@ namespace MyERP.Modules.Identity.Application.Features.Authentication.RegisterUse
             if (userName is not null && await _userRepository.ExistsByUserNameAsync(tenantId, userName, cancellationToken))
                 return Result.Failure<RegisterUserResponse>(IdentityErrors.User.UserNameAlreadyExists(userName.Value));
 
-            // ── Step 8: ساخت User Aggregate ────────────────────────────
-            var user = User.Register(tenantId: tenantId, email: email, fullName: fullName, userName: userName, mobileNumber: mobileNumber, nationalCode: nationalCode);
+            // ── Step 8: ساخت User Aggregate
+            var user = User.RegisterUser(tenantId: tenantId, email: email, fullName: fullName, userName: userName, mobileNumber: mobileNumber, nationalCode: nationalCode);
 
-            // ── Step 9: افزودن Login Method ────────────────────────────
+            // ── Step 9: افزودن Login Method
             var hashedPassword = _passwordHasher.HashPassword(request.Password);
             user.AddLoginMethod(AuthenticationMethodType.Password, hashedPassword, isPrimary: true);
 
-            // ── Step 10: ذخیره در Repository ────────────────────────────
+            // ── Step 10: ذخیره در Repository
             await _userRepository.AddAsync(user, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-            // ── Step 11: برگرداندن Response ────────────────────────────
+            // ── Step 11: برگرداندن Response
             return Result.Success(new RegisterUserResponse(UserId: user.Id.Value, Email: user.Email.Value, UserName: user.UserName?.Value, EmailConfirmed: user.EmailConfirmed));
         }
 

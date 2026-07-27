@@ -79,12 +79,7 @@ namespace MyERP.Modules.Identity.Domain.Entities
 
         #region // ── Factory Method ────────────────────────────────
 
-        /// <summary>
-        /// تنها راه ساخت یک کاربر جدید.
-        /// تمام ورودی‌ها باید Value Object های معتبر باشند.
-        /// پس از ساخت، رویدا UserRegisteredDomainEvent منتشر می‌شود.
-        /// </summary>
-        public static User Register(TenantId tenantId, Email email, FullName fullName, UserName? userName = null, MobileNumber? mobileNumber = null, NationalCode? nationalCode = null)
+        public static User RegisterUser(TenantId tenantId, Email email, FullName fullName, UserName? userName = null, MobileNumber? mobileNumber = null, NationalCode? nationalCode = null)
         {
             var user = new User
             {
@@ -106,12 +101,12 @@ namespace MyERP.Modules.Identity.Domain.Entities
                 UpdatedAtUtc = DateTime.UtcNow
             };
 
-            user.RaiseDomainEvent(new UserRegisteredDomainEvent(UserId: user.Id, Email: user.Email, UserName: user.UserName, TenantId: user.TenantId, RegisteredAtUtc: user.CreatedAtUtc));
+            user.RaiseDomainEvent(new UserRegisteredDomainEvent(UserId: user.Id, TenantId: user.TenantId, UserName: user.UserName, RegisteredAtUtc: user.CreatedAtUtc));
 
             return user;
         }
 
-        public static User CreateByAdmin(TenantId tenantId, FullName fullName, Email email, UserName userName, MobileNumber mobileNumber, NationalCode? nationalCode = null)
+        public static User CreateUserByAdmin(TenantId tenantId, FullName fullName, Email email, UserName userName, MobileNumber mobileNumber, NationalCode? nationalCode = null)
         {
             var user = new User
             {
@@ -122,9 +117,9 @@ namespace MyERP.Modules.Identity.Domain.Entities
                 UserName = userName,
                 MobileNumber = mobileNumber,
                 NationalCode = nationalCode,
-                Status = UserStatus.Inactive,
+                Status = UserStatus.Active,
                 EmailConfirmed = false,
-                MobileConfirmed = false,
+                MobileConfirmed = true,
                 MfaEnabled = false,
                 FailedAttempts = 0,
                 SecurityStamp = Guid.NewGuid().ToString(),
@@ -132,29 +127,10 @@ namespace MyERP.Modules.Identity.Domain.Entities
                 CreatedAtUtc = DateTime.UtcNow,
                 UpdatedAtUtc = DateTime.UtcNow
             };
-
-            //var user = new User(
-            //    UserId.New(),
-            //    tenantId,
-            //    fullName,
-            //    email,
-            //    userName,
-            //    MobileNumber,
-            //    nationalCode,
-            //    UserStatus.Active,
-            //    emailConfirmed: false,
-            //    MobileConfirmed: false);
 
             user.RaiseDomainEvent(new UserCreatedByAdminDomainEvent(user.Id, user.TenantId));
             return user;
         }
-
-        // ── Domain Methods ────────────────────────────
-
-        /// <summary>
-        /// افزودن روش ورود به کاربر (مثلاً Password، Google، ..).
-        /// </summary>
-
 
         public UserLoginMethod AddLoginMethod(AuthenticationMethodType type, string? providerIdentifier = null, string? passwordHash = null, bool isPrimary = false)
         {
@@ -172,9 +148,6 @@ namespace MyERP.Modules.Identity.Domain.Entities
             UpdatedAtUtc = DateTime.UtcNow;
         }
 
-        /// <summary>
-        /// تأیید ایمیل کاربر و فعال کردن حساب.
-        /// </summary>
         public void ConfirmEmail()
         {
             EmailConfirmed = true;
@@ -186,9 +159,6 @@ namespace MyERP.Modules.Identity.Domain.Entities
             RaiseDomainEvent(new UserEmailConfirmedDomainEvent(UserId: Id, TenantId: TenantId, Email: Email, ConfirmedAtUtc: DateTime.UtcNow));
         }
 
-        /// <summary>
-        /// ثبت زمان آخرین ورود.
-        /// </summary>
         public void RecordLogin(AuthenticationMethodType method, string ipAddress, string? userAgent = null)
         {
             LastLoginAtUtc = DateTime.UtcNow;
@@ -209,8 +179,6 @@ namespace MyERP.Modules.Identity.Domain.Entities
             // یا اگر منطق خاصی برای حذف دارید اینجا بنویسید
         }
 
-
-        /// <summary>تأیید شماره موبایل کاربر</summary>
         public void ConfirmMobile()
         {
             if (MobileConfirmed) return;
@@ -225,8 +193,6 @@ namespace MyERP.Modules.Identity.Domain.Entities
             UpdatedAtUtc = DateTime.UtcNow;
         }
 
-
-        /// <summary>فعال‌سازی دستی حساب</summary>
         public void Activate()
         {
             if (Status != UserStatus.Inactive && Status != UserStatus.Locked && Status != UserStatus.Suspended)
@@ -239,16 +205,12 @@ namespace MyERP.Modules.Identity.Domain.Entities
             UpdatedAtUtc = DateTime.UtcNow;
         }
 
-
-        /// <summary>تعلیق حساب</summary>
         public void Suspend(string reason)
         {
             Status = UserStatus.Suspended;
             UpdatedAtUtc = DateTime.UtcNow;
         }
 
-
-        /// <summary>ضبط یک ورود ناموفق. در صورت عبور از حد مجاز، حساب را قفل می‌کند.</summary>
         public void LoginFailed(int maxAttempts, TimeSpan lockoutDuration)
         {
             if (Status == UserStatus.Locked)
@@ -266,8 +228,6 @@ namespace MyERP.Modules.Identity.Domain.Entities
 
         }
 
-
-        /// <summary>پس از ورود موفق، تلاش‌های ناموفق را ریست می‌کند. همچنین اگر قفل زمانی پایان یافته بود، باز می‌شود.</summary>
         public void LoginSucceeded()
         {
             // اگر زمان قفل تمام شده بود، حساب را فعال کن
@@ -281,8 +241,6 @@ namespace MyERP.Modules.Identity.Domain.Entities
             UpdatedAtUtc = DateTime.UtcNow;
         }
 
-
-        /// <summary>باز کردن قفل حساب (توسط مدیر سیستم)</summary>
         public void Unlock()
         {
             if (Status != UserStatus.Locked)

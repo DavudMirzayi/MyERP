@@ -12,7 +12,6 @@ namespace MyERP.Modules.Identity.Domain.Rules
         }
 
         public string Code => "Identity.UserRole.RoleMustExistToRemove";
-
         public string Message => "User does not have this role.";
 
         public bool IsBroken()

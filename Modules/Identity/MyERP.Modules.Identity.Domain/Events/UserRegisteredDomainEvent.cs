@@ -12,11 +12,5 @@ using MyERP.Modules.Identity.Domain.ValueObjects;
 /// </summary>
 namespace MyERP.Modules.Identity.Domain.Events
 {
-    public sealed record UserRegisteredDomainEvent(
-        UserId UserId,
-        TenantId TenantId,
-        Email Email,
-        string? UserName,
-        DateTime RegisteredAtUtc) : DomainEvent{ }
-
+    public sealed record UserRegisteredDomainEvent(UserId UserId, TenantId TenantId, string? UserName, DateTime RegisteredAtUtc) : DomainEvent;
 }

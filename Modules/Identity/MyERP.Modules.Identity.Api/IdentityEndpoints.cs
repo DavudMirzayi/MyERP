@@ -24,7 +24,7 @@ using MyERP.Modules.Identity.Application.Features.Users.GetUsers;
 using MyERP.Modules.Identity.Application.Features.Users.RemoveRole;
 using MyERP.Modules.Identity.Application.Features.Users.SuspendUser;
 using MyERP.Modules.Identity.Application.Features.Users.UpdateUser;
-using MyERP.Modules.Identity.Contracts.Features.Users.CreateUser;
+using MyERP.Modules.Identity.Contracts.Features.Users.CreateUserByAdmin;
 
 namespace MyERP.Modules.Identity.Api
 {
@@ -153,14 +153,12 @@ namespace MyERP.Modules.Identity.Api
             group.MapPost("/users", async (CreateUserByAdminRequest req, ISender sender, CancellationToken ct) =>
             {
                 var command = new CreateUserByAdminCommand(
-                    Guid.Empty,
                     req.FirstName,
                     req.LastName,
                     req.NationalCode,
                     req.Email,
                     req.MobileNumber,
                     req.UserName,
-                    "Active",
                     req.Password,
                     req.ConfirmPassword,
                     req.Roles);
