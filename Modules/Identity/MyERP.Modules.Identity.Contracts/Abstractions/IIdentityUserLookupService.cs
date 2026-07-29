@@ -20,7 +20,7 @@ namespace MyERP.Modules.Identity.Contracts.Abstractions
         Task<bool> ExistsByUserNameAsync(string userName, CancellationToken cancellationToken = default);
         Task<bool> ExistsByNationalCodeAsync(string nationalCode, CancellationToken cancellationToken = default);
 
-        Task<bool> IsUserActiveAsync(Guid userId, CancellationToken cancellationToken = default);
+   //     Task<bool> IsUserActiveAsync(Guid userId, CancellationToken cancellationToken = default);
 
 
 

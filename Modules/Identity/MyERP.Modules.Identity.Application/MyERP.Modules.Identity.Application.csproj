@@ -23,8 +23,4 @@
     <ProjectReference Include="..\MyERP.Modules.Identity.Domain\MyERP.Modules.Identity.Domain.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Features\Users\DTOs\" />
-  </ItemGroup>
-
 </Project>

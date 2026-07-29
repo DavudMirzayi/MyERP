@@ -185,33 +185,37 @@ namespace MyERP.Modules.Identity.Infrastructure.Services
             return result.IsSuccess && result.Value is not null;
         }
 
-        public Task<bool> ExistsByEmailAsync(string email, CancellationToken cancellationToken = default)
+        public async Task<bool> ExistsByEmailAsync(string email, CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            var result = await _sender.Send(new GetUserByEmailQuery(email), cancellationToken);
+            return result.IsSuccess && result.Value is not null;
         }
 
-        public Task<bool> ExistsByMobileNumberAsync(string phone, CancellationToken cancellationToken = default)
+        public async Task<bool> ExistsByMobileNumberAsync(string phone, CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            var result = await _sender.Send(new GetUserByMobileNumberQuery(phone), cancellationToken);
+            return result.IsSuccess && result.Value is not null;
         }
 
-        public Task<bool> ExistsByUserNameAsync(string userName, CancellationToken cancellationToken = default)
+        public async Task<bool> ExistsByUserNameAsync(string userName, CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            var result = await _sender.Send(new GetUserByUserNameQuery(userName), cancellationToken);
+            return result.IsSuccess && result.Value is not null;
         }
 
-        public Task<bool> ExistsByNationalCodeAsync(string nationalCode, CancellationToken cancellationToken = default)
+        public async Task<bool> ExistsByNationalCodeAsync(string nationalCode, CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            var result = await _sender.Send(new GetUserByNationalCodeQuery(nationalCode), cancellationToken);
+            return result.IsSuccess && result.Value is not null;
         }
 
         #endregion
 
-        public async Task<bool> IsUserActiveAsync(Guid userId, CancellationToken cancellationToken = default)
-        {
-            var result = await _sender.Send(new GetUserByIdQuery(userId), cancellationToken);
-            return result.IsSuccess && result.Value?.Status == "Active";
-        }
+        //public async Task<bool> IsUserActiveAsync(Guid userId, CancellationToken cancellationToken = default)
+        //{
+        //    var result = await _sender.Send(new GetUserByIdQuery(userId), cancellationToken);
+        //    return result.IsSuccess && result.Value?.Status == UserStatus.Active;
+        //}
 
 
     }

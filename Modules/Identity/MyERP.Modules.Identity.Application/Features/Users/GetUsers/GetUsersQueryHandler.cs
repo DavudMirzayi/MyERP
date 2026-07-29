@@ -1,5 +1,6 @@
 ﻿using MediatR;
 using MyERP.BuildingBlocks.Application.Results;
+using MyERP.Modules.Identity.Application.Common.Localization;
 using MyERP.Modules.Identity.Domain.Enums;
 using MyERP.Modules.Identity.Domain.Repositories;
 
@@ -9,11 +10,12 @@ namespace MyERP.Modules.Identity.Application.Features.Users.GetUsers
     {
         private readonly IUserRepository _userRepository;
         private readonly IRoleRepository _roleRepository;
-        public GetUsersQueryHandler(IUserRepository userRepository, IRoleRepository roleRepository)
+        private readonly IUserStatusLocalizer _localizer;
+        public GetUsersQueryHandler(IUserRepository userRepository, IRoleRepository roleRepository, IUserStatusLocalizer localizer)
         {
             _userRepository = userRepository;
             _roleRepository = roleRepository;
-
+            _localizer = localizer;
         }
 
         public async Task<Result<IReadOnlyCollection<UserListDto>>> Handle(GetUsersQuery request, CancellationToken cancellationToken)

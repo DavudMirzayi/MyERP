@@ -10,7 +10,7 @@
     string? PhoneNumber,
     string? NationalCode,
     string? UserName,
-    string Status,
+    UserStatusInfoDto Status,
     bool EmailConfirmed,
     bool PhoneConfirmed,
     List<UserRoleDto> UserRoles);
